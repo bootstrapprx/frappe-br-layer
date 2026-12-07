@@ -1,0 +1,138 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "declaracao_id",
+  "codigo",
+  "discriminacao",
+  "credor",
+  "cnpj_credor",
+  "valor_ano_anterior",
+  "valor_ano_atual",
+  "parcelas_pagas",
+  "observacao",
+  "dedutivel_ir"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "declaracao_id",
+   "fieldtype": "Link",
+   "label": "Declaracao",
+   "options": "Declaracao IRPF",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "codigo",
+   "fieldtype": "Select",
+   "label": "Codigo",
+   "options": "11\n12\n13\n14\n15\n16",
+   "default": "15",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "discriminacao",
+   "fieldtype": "Text",
+   "label": "Discriminacao",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "credor",
+   "fieldtype": "Data",
+   "label": "Nome do Credor",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cnpj_credor",
+   "fieldtype": "Data",
+   "label": "CNPJ do Credor",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valor_ano_anterior",
+   "fieldtype": "Float",
+   "label": "Valor em 31/12/Ano Anterior (R$)",
+   "precision": "2"
+  },
+  {
+   "fieldname": "valor_ano_atual",
+   "fieldtype": "Float",
+   "label": "Valor em 31/12/Ano Base (R$)",
+   "precision": "2"
+  },
+  {
+   "fieldname": "parcelas_pagas",
+   "fieldtype": "Float",
+   "label": "Parcelas Pagas no Ano (R$)",
+   "precision": "2"
+  },
+  {
+   "fieldname": "observacao",
+   "fieldtype": "Data",
+   "label": "Observacao",
+   "description": "Lembrete: parcelas de emprestimo nao sao dedutiveis do IR."
+  },
+  {
+   "fieldname": "dedutivel_ir",
+   "fieldtype": "Check",
+   "label": "Dedutivel do IR?",
+   "description": "Na maioria dos casos, dividas nao sao dedutiveis. Pensao judicial fica em Pagamentos.",
+   "default": "0"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Operations",
+ "name": "Divida e Onus Real do IRPF",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "declaracao_id",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "Random",
+ "title_field": "codigo",
+ "show_title_field_in_link": 1
+}

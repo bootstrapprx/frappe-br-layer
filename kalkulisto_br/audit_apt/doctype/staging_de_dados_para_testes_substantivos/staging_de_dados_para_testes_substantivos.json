@@ -1,0 +1,130 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "connector_id",
+  "engagement_id",
+  "source_model",
+  "raw_data",
+  "is_exception",
+  "exception_note",
+  "wp_id",
+  "import_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "connector_id",
+   "fieldtype": "Link",
+   "label": "Connector Id",
+   "options": "Conector ERP Externo",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "engagement_id",
+   "fieldtype": "Link",
+   "label": "Engagement Id",
+   "options": "Engagement de Auditoria",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "source_model",
+   "fieldtype": "Data",
+   "label": "Source Model",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "raw_data",
+   "fieldtype": "Text",
+   "label": "Raw Data"
+  },
+  {
+   "fieldname": "is_exception",
+   "fieldtype": "Check",
+   "label": "Is Exception",
+   "default": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "exception_note",
+   "fieldtype": "Text",
+   "label": "Exception Note",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "wp_id",
+   "fieldtype": "Link",
+   "label": "Wp Id",
+   "options": "Papel de Trabalho",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "import_date",
+   "fieldtype": "Datetime",
+   "label": "Import Date",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Audit APT",
+ "name": "Staging de Dados para Testes Substantivos",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "Random",
+ "search_fields": "engagement_id,source_model"
+}

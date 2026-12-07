@@ -1,0 +1,194 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:title",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "declaracao_id",
+  "tipo",
+  "severity",
+  "origem",
+  "origem_ref",
+  "user_id",
+  "deadline",
+  "justificativa",
+  "resolucao",
+  "state",
+  "entered_review_at",
+  "is_blocker",
+  "title"
+ ],
+ "fields": [
+  {
+   "fieldname": "declaracao_id",
+   "fieldtype": "Link",
+   "label": "Declaracao",
+   "options": "Declaracao IRPF",
+   "reqd": 1,
+   "track_changes": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tipo",
+   "fieldtype": "Select",
+   "label": "Tipo",
+   "options": "documental\ncadastral\nconsistencia\nrevisao_tecnica\naguardando_cliente",
+   "reqd": 1,
+   "track_changes": 1,
+   "default": "documental",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "severity",
+   "fieldtype": "Select",
+   "label": "Severidade",
+   "options": "info\nwarn\nblock",
+   "reqd": 1,
+   "track_changes": 1,
+   "default": "warn",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "origem",
+   "fieldtype": "Select",
+   "label": "Origem",
+   "options": "manual\nchecklist\ndivergence_rule\nmcp\nsecure_inbox",
+   "reqd": 1,
+   "default": "manual",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "col_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "origem_ref",
+   "fieldtype": "Data",
+   "label": "Referencia da Origem",
+   "description": "Identificador opcional do registro que gerou esta pendencia (ex: id de regra, job MCP, item de sala segura)."
+  },
+  {
+   "fieldname": "user_id",
+   "fieldtype": "Link",
+   "label": "Responsavel",
+   "options": "User",
+   "track_changes": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "deadline",
+   "fieldtype": "Date",
+   "label": "Prazo",
+   "track_changes": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_8",
+   "fieldtype": "Section Break",
+   "label": "Justificativa",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "justificativa",
+   "fieldtype": "Text Editor",
+   "label": "Justificativa"
+  },
+  {
+   "fieldname": "sb_10",
+   "fieldtype": "Section Break",
+   "label": "Resolucao",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "resolucao",
+   "fieldtype": "Text Editor",
+   "label": "Resolucao",
+   "description": "Registro de como a pendencia foi resolvida (auditavel)."
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "Estado",
+   "options": "aberta\nem_andamento\naguardando_cliente\nresolvida\ndescartada",
+   "reqd": 1,
+   "track_changes": 1,
+   "default": "aberta"
+  },
+  {
+   "fieldname": "entered_review_at",
+   "fieldtype": "Datetime",
+   "label": "Entrada em Revisao",
+   "read_only": 1,
+   "description": "Carimbada quando a declaracao entra em estagio de revisao contabil. Usada nos indicadores de qualidade."
+  },
+  {
+   "fieldname": "is_blocker",
+   "fieldtype": "Check",
+   "label": "Bloqueante",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Titulo",
+   "reqd": 1,
+   "in_list_view": 1,
+   "unique": 0
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Operations",
+ "name": "Pendencia operacional do IRPF",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "severity",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "naming_rule": "By fieldname",
+ "title_field": "title",
+ "show_title_field_in_link": 1
+}

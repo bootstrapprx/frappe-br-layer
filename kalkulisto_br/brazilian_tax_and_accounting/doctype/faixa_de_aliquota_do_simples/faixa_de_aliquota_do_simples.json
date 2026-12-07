@@ -1,0 +1,98 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "anexo_id",
+  "receita_min",
+  "receita_max",
+  "aliquota_nominal",
+  "valor_deduzir"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "anexo_id",
+   "fieldtype": "Link",
+   "label": "Anexo Id",
+   "options": "Anexo do Simples Nacional",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "receita_min",
+   "fieldtype": "Float",
+   "label": "Receita Min",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "receita_max",
+   "fieldtype": "Float",
+   "label": "Receita Max",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "aliquota_nominal",
+   "fieldtype": "Float",
+   "label": "Aliquota Nominal",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valor_deduzir",
+   "fieldtype": "Float",
+   "label": "Valor Deduzir",
+   "in_list_view": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Brazilian Tax and Accounting",
+ "name": "Faixa de Aliquota do Simples",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "anexo_id",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "Random"
+}

@@ -1,0 +1,2 @@
+recursive-include kalkulisto_br *.json *.js *.css *.csv *.txt
+include README.md

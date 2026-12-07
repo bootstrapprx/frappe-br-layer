@@ -1,0 +1,439 @@
+[
+ {
+  "doctype": "Custom Field",
+  "dt": "Sales Invoice",
+  "fieldname": "natureza_operacao",
+  "label": "Natureza Operacao",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Purchase Invoice",
+  "fieldname": "natureza_operacao",
+  "label": "Natureza Operacao",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Sales Invoice",
+  "fieldname": "finalidade_emissao",
+  "label": "Finalidade Emissao",
+  "fieldtype": "Select",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "options": "1\n2\n3\n4",
+  "default": "1"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Purchase Invoice",
+  "fieldname": "finalidade_emissao",
+  "label": "Finalidade Emissao",
+  "fieldtype": "Select",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "options": "1\n2\n3\n4",
+  "default": "1"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Sales Invoice Item",
+  "fieldname": "cfop",
+  "label": "Cfop",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "length": 5
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Purchase Invoice Item",
+  "fieldname": "cfop",
+  "label": "Cfop",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "length": 5
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Sales Invoice Item",
+  "fieldname": "cst_icms",
+  "label": "Cst Icms",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "length": 3
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Purchase Invoice Item",
+  "fieldname": "cst_icms",
+  "label": "Cst Icms",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "length": 3
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Sales Invoice Item",
+  "fieldname": "cst_pis",
+  "label": "Cst Pis",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "length": 2
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Purchase Invoice Item",
+  "fieldname": "cst_pis",
+  "label": "Cst Pis",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "length": 2
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Sales Invoice Item",
+  "fieldname": "cst_cofins",
+  "label": "Cst Cofins",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "length": 2
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Purchase Invoice Item",
+  "fieldname": "cst_cofins",
+  "label": "Cst Cofins",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "length": 2
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Sales Invoice Item",
+  "fieldname": "ncm",
+  "label": "Ncm",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "length": 8
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Purchase Invoice Item",
+  "fieldname": "ncm",
+  "label": "Ncm",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "length": 8
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Sales Taxes and Charges",
+  "fieldname": "tipo_imposto",
+  "label": "Tipo Imposto",
+  "fieldtype": "Select",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "options": "icms\nipi\npis\ncofins\niss\nirpj\ncsll\ncbs\nibs\nis"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Purchase Taxes and Charges",
+  "fieldname": "tipo_imposto",
+  "label": "Tipo Imposto",
+  "fieldtype": "Select",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "options": "icms\nipi\npis\ncofins\niss\nirpj\ncsll\ncbs\nibs\nis"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Sales Taxes and Charges",
+  "fieldname": "cst",
+  "label": "Cst",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Purchase Taxes and Charges",
+  "fieldname": "cst",
+  "label": "Cst",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Sales Taxes and Charges",
+  "fieldname": "cfop",
+  "label": "Cfop",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "length": 5
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Purchase Taxes and Charges",
+  "fieldname": "cfop",
+  "label": "Cfop",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "length": 5
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Company",
+  "fieldname": "regime_tributario",
+  "label": "Regime Tributario",
+  "fieldtype": "Select",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "options": "simples\npresumido\nreal\nmei",
+  "default": "presumido"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Company",
+  "fieldname": "tax_id",
+  "label": "Cnpj",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation",
+  "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Company",
+  "fieldname": "inscricao_estadual",
+  "label": "Inscricao Estadual",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation",
+  "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Company",
+  "fieldname": "br_cnpj_last_sync",
+  "label": "Br Cnpj Last Sync",
+  "fieldtype": "Datetime",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation",
+  "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Company",
+  "fieldname": "certificado_id",
+  "label": "Certificado Digital",
+  "fieldtype": "Link",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation",
+  "options": "Certificado Digital Brasileiro"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "State",
+  "fieldname": "br_ibge_code",
+  "label": "Codigo IBGE",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation",
+  "description": "Codigo IBGE da unidade federativa.",
+  "length": 2
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Customer",
+  "fieldname": "tax_id",
+  "label": "CNPJ/CPF",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Supplier",
+  "fieldname": "tax_id",
+  "label": "CNPJ/CPF",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Customer",
+  "fieldname": "tipo_pessoa",
+  "label": "Tipo de Pessoa",
+  "fieldtype": "Select",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation",
+  "options": "fisica\njuridica",
+  "default": "juridica"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Supplier",
+  "fieldname": "tipo_pessoa",
+  "label": "Tipo de Pessoa",
+  "fieldtype": "Select",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation",
+  "options": "fisica\njuridica",
+  "default": "juridica"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Customer",
+  "fieldname": "ie",
+  "label": "Inscricao Estadual",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Supplier",
+  "fieldname": "ie",
+  "label": "Inscricao Estadual",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Customer",
+  "fieldname": "im",
+  "label": "Inscricao Municipal",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Supplier",
+  "fieldname": "im",
+  "label": "Inscricao Municipal",
+  "fieldtype": "Data",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Customer",
+  "fieldname": "municipio_id",
+  "label": "Municipio",
+  "fieldtype": "Link",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation",
+  "options": "Municipio Brasileiro"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Supplier",
+  "fieldname": "municipio_id",
+  "label": "Municipio",
+  "fieldtype": "Link",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation",
+  "options": "Municipio Brasileiro"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Customer",
+  "fieldname": "br_cnpj_last_sync",
+  "label": "Ultima consulta CNPJ",
+  "fieldtype": "Datetime",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation",
+  "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Supplier",
+  "fieldname": "br_cnpj_last_sync",
+  "label": "Ultima consulta CNPJ",
+  "fieldtype": "Datetime",
+  "insert_after": "modified",
+  "module": "Brazilian Foundation",
+  "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Customer",
+  "fieldname": "irpf_declaracao_count",
+  "label": "Declaracoes IRPF",
+  "fieldtype": "Int",
+  "insert_after": "modified",
+  "module": "IRPF Operations",
+  "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Supplier",
+  "fieldname": "irpf_declaracao_count",
+  "label": "Declaracoes IRPF",
+  "fieldtype": "Int",
+  "insert_after": "modified",
+  "module": "IRPF Operations",
+  "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Task",
+  "fieldname": "irpf_declaracao_id",
+  "label": "Declaracao IRPF",
+  "fieldtype": "Link",
+  "insert_after": "modified",
+  "module": "IRPF Operations",
+  "options": "Declaracao IRPF",
+  "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Task",
+  "fieldname": "irpf_declaracao_count",
+  "label": "Declaracoes IRPF",
+  "fieldtype": "Int",
+  "insert_after": "modified",
+  "module": "IRPF Operations",
+  "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Customer",
+  "fieldname": "irpf_task_count",
+  "label": "Tarefas IRPF",
+  "fieldtype": "Int",
+  "insert_after": "modified",
+  "module": "IRPF Operations",
+  "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Supplier",
+  "fieldname": "irpf_task_count",
+  "label": "Tarefas IRPF",
+  "fieldtype": "Int",
+  "insert_after": "modified",
+  "module": "IRPF Operations",
+  "read_only": 1
+ }
+]

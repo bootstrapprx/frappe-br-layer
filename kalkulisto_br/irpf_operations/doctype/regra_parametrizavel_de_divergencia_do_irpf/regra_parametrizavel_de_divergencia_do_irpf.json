@@ -1,0 +1,176 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:title",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "code",
+  "sequence",
+  "active",
+  "target_model",
+  "severity",
+  "date_from",
+  "date_to",
+  "domain",
+  "message_template",
+  "description",
+  "title"
+ ],
+ "fields": [
+  {
+   "fieldname": "code",
+   "fieldtype": "Data",
+   "label": "Codigo",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sequence",
+   "fieldtype": "Int",
+   "label": "Seq.",
+   "default": "10",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "label": "Ativa",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "target_model",
+   "fieldtype": "Select",
+   "label": "Modelo Alvo",
+   "options": "irpf.declaracao\nirpf.rendimento.pj\nirpf.bem.direito\nirpf.divida",
+   "reqd": 1,
+   "default": "irpf.declaracao",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "col_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "severity",
+   "fieldtype": "Select",
+   "label": "Severidade",
+   "options": "info\nwarn\nblock",
+   "reqd": 1,
+   "default": "warn",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "date_from",
+   "fieldtype": "Date",
+   "label": "Vigencia - Inicio",
+   "description": "Primeiro ano-base coberto. Use 1/jan/<ano>.",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "date_to",
+   "fieldtype": "Date",
+   "label": "Vigencia - Fim",
+   "description": "Ultimo ano-base coberto. Use 31/dez/<ano>."
+  },
+  {
+   "fieldname": "sb_8",
+   "fieldtype": "Section Break",
+   "label": "Avaliacao",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "domain",
+   "fieldtype": "Data",
+   "label": "Dominio Odoo",
+   "reqd": 1,
+   "description": "Dominio Odoo padrao (lista de tuplas) avaliado sobre o modelo alvo. Sem Python embutido. Para regras complexas, criar um campo computado em irpf.declaracao e referenciar aqui.",
+   "default": "[]"
+  },
+  {
+   "fieldname": "message_template",
+   "fieldtype": "Data",
+   "label": "Mensagem",
+   "reqd": 1,
+   "description": "Texto da pendencia gerada. Pode usar placeholders {nome}, {cpf}, {ano_base}, etc."
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text",
+   "label": "Descricao"
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Nome",
+   "reqd": 1,
+   "in_list_view": 1,
+   "unique": 0
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Operations",
+ "name": "Regra parametrizavel de divergencia do IRPF",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "sequence",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "By fieldname",
+ "title_field": "title",
+ "show_title_field_in_link": 1
+}

@@ -1,0 +1,183 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:title",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "declaracao_id",
+  "replace_existing",
+  "source_declaracao_id",
+  "gov_access_reference",
+  "source_file_name",
+  "source_attachment_id",
+  "imported_by_id",
+  "imported_at",
+  "selected_sections_text",
+  "message",
+  "payload_json",
+  "result_summary_json",
+  "title"
+ ],
+ "fields": [
+  {
+   "fieldname": "declaracao_id",
+   "fieldtype": "Link",
+   "label": "Declaracao",
+   "options": "Declaracao IRPF",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "replace_existing",
+   "fieldtype": "Check",
+   "label": "Substituiu dados existentes?",
+   "default": "0"
+  },
+  {
+   "fieldname": "source_declaracao_id",
+   "fieldtype": "Link",
+   "label": "Declaracao de Origem",
+   "options": "Declaracao IRPF",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "gov_access_reference",
+   "fieldtype": "Data",
+   "label": "Referencia Gov",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "source_file_name",
+   "fieldtype": "Data",
+   "label": "Arquivo de Origem",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "source_attachment_id",
+   "fieldtype": "Link",
+   "label": "Anexo de Origem",
+   "options": "File",
+   "read_only": 1
+  },
+  {
+   "fieldname": "imported_by_id",
+   "fieldtype": "Link",
+   "label": "Importado por",
+   "options": "User",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "imported_at",
+   "fieldtype": "Datetime",
+   "label": "Importado em",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "selected_sections_text",
+   "fieldtype": "Data",
+   "label": "Blocos Aplicados",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_10",
+   "fieldtype": "Section Break",
+   "label": "Mensagem",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Text",
+   "label": "Mensagem",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_12",
+   "fieldtype": "Section Break",
+   "label": "Payload",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "payload_json",
+   "fieldtype": "Text",
+   "label": "Payload Normalizado",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_14",
+   "fieldtype": "Section Break",
+   "label": "Resumo",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "result_summary_json",
+   "fieldtype": "Text",
+   "label": "Resumo da Aplicacao",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Importacao",
+   "reqd": 1,
+   "in_list_view": 1,
+   "unique": 0
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Operations",
+ "name": "Log de Importacao da Declaracao IRPF",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "imported_at",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "By fieldname",
+ "title_field": "title",
+ "show_title_field_in_link": 1
+}

@@ -1,0 +1,124 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company_id",
+  "tipo",
+  "titular",
+  "validade",
+  "arquivo_pfx",
+  "arquivo_nome",
+  "senha",
+  "estado"
+ ],
+ "fields": [
+  {
+   "fieldname": "company_id",
+   "fieldtype": "Link",
+   "label": "Company Id",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tipo",
+   "fieldtype": "Select",
+   "label": "Tipo",
+   "options": "a1\na3",
+   "reqd": 1,
+   "default": "a1",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "titular",
+   "fieldtype": "Data",
+   "label": "Titular",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "validade",
+   "fieldtype": "Date",
+   "label": "Validade",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "arquivo_pfx",
+   "fieldtype": "Attach",
+   "label": "Arquivo Pfx"
+  },
+  {
+   "fieldname": "col_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "arquivo_nome",
+   "fieldtype": "Data",
+   "label": "Arquivo Nome"
+  },
+  {
+   "fieldname": "senha",
+   "fieldtype": "Data",
+   "label": "Senha"
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "estado",
+   "fieldtype": "Select",
+   "label": "Estado",
+   "options": "ativo\nexpirado\nrevogado",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Brazilian Foundation",
+ "name": "Certificado Digital Brasileiro",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "validade",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "Random"
+}

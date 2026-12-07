@@ -1,0 +1,234 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:title",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "declaracao_id",
+  "provider_name",
+  "model_name",
+  "started_at",
+  "finished_at",
+  "duration_ms",
+  "comparison_summary",
+  "question_text",
+  "response_html",
+  "context_payload_json",
+  "request_payload_json",
+  "response_payload_json",
+  "raw_response_text",
+  "error_message",
+  "company_id",
+  "custom_question",
+  "state",
+  "response_text",
+  "title"
+ ],
+ "fields": [
+  {
+   "fieldname": "declaracao_id",
+   "fieldtype": "Link",
+   "label": "Declaracao",
+   "options": "Declaracao IRPF",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "provider_name",
+   "fieldtype": "Data",
+   "label": "Provider Utilizado",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "model_name",
+   "fieldtype": "Data",
+   "label": "Modelo Utilizado",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "started_at",
+   "fieldtype": "Datetime",
+   "label": "Inicio",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "finished_at",
+   "fieldtype": "Datetime",
+   "label": "Fim",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "duration_ms",
+   "fieldtype": "Int",
+   "label": "Duracao (ms)",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "comparison_summary",
+   "fieldtype": "Data",
+   "label": "Resumo da Comparacao",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_8",
+   "fieldtype": "Section Break",
+   "label": "Pergunta",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "question_text",
+   "fieldtype": "Text",
+   "label": "Pergunta Resolvida",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_10",
+   "fieldtype": "Section Break",
+   "label": "Resposta",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "response_html",
+   "fieldtype": "Text Editor",
+   "label": "Resposta Formatada",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_12",
+   "fieldtype": "Section Break",
+   "label": "Contexto",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "context_payload_json",
+   "fieldtype": "Text",
+   "label": "Contexto Enviado",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_14",
+   "fieldtype": "Section Break",
+   "label": "Auditoria",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "request_payload_json",
+   "fieldtype": "Text",
+   "label": "Payload de Requisicao",
+   "read_only": 1
+  },
+  {
+   "fieldname": "response_payload_json",
+   "fieldtype": "Text",
+   "label": "Payload de Resposta",
+   "read_only": 1
+  },
+  {
+   "fieldname": "raw_response_text",
+   "fieldtype": "Text",
+   "label": "Resposta Bruta",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Text",
+   "label": "Erro",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "company_id",
+   "fieldtype": "Link",
+   "label": "Empresa",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "custom_question",
+   "fieldtype": "Text",
+   "label": "Pergunta Personalizada"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "draft\nrunning\ndone\nerror",
+   "reqd": 1,
+   "default": "draft",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "response_text",
+   "fieldtype": "Text",
+   "label": "Resposta",
+   "read_only": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "unique": 0
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Automation",
+ "name": "Insight LM Studio da Declaracao IRPF",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "By fieldname",
+ "title_field": "title",
+ "show_title_field_in_link": 1
+}

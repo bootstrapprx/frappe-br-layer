@@ -1,0 +1,181 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "declaracao_id",
+  "version",
+  "created_by_id",
+  "reviewed_by_id",
+  "reviewed_at",
+  "cost_total",
+  "review_decision",
+  "snapshot",
+  "state",
+  "pendencia_ids",
+  "documento_ids"
+ ],
+ "fields": [
+  {
+   "fieldname": "declaracao_id",
+   "fieldtype": "Link",
+   "label": "Declaracao",
+   "options": "Declaracao IRPF",
+   "reqd": 1,
+   "track_changes": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Versao",
+   "read_only": 1,
+   "description": "Sequencia auto-incrementada por declaracao.",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "created_by_id",
+   "fieldtype": "Link",
+   "label": "Gerado por",
+   "options": "User",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reviewed_by_id",
+   "fieldtype": "Link",
+   "label": "Revisado por",
+   "options": "User",
+   "track_changes": 1,
+   "description": "Contador que recebe o packet.",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reviewed_at",
+   "fieldtype": "Datetime",
+   "label": "Revisado em",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cost_total",
+   "fieldtype": "Float",
+   "label": "Custo MCP Acumulado",
+   "description": "Soma dos custos dos jobs MCP usados para gerar este packet (alimenta orcamento da campanha - D9).",
+   "precision": "4",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_7",
+   "fieldtype": "Section Break",
+   "label": "Decisao da Revisao",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "review_decision",
+   "fieldtype": "Text",
+   "label": "Decisao da Revisao"
+  },
+  {
+   "fieldname": "sb_9",
+   "fieldtype": "Section Break",
+   "label": "Pendencias",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_11",
+   "fieldtype": "Section Break",
+   "label": "Documentos-Chave",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_13",
+   "fieldtype": "Section Break",
+   "label": "Snapshot",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "snapshot",
+   "fieldtype": "Text",
+   "label": "Snapshot (JSON)",
+   "read_only": 1,
+   "description": "Estado dos campos relevantes da declaracao no momento da geracao do packet. Permite reconstruir o que o contador viu."
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "Estado",
+   "options": "draft\nentregue_revisao\naprovado\ndevolvido",
+   "reqd": 1,
+   "track_changes": 1,
+   "default": "draft",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "pendencia_ids",
+   "fieldtype": "Table MultiSelect",
+   "label": "Pendencias Abertas no Momento",
+   "options": "Packet de revisao do contador D6b Pendencias Abertas no"
+  },
+  {
+   "fieldname": "documento_ids",
+   "fieldtype": "Table MultiSelect",
+   "label": "Documentos-Chave",
+   "options": "Packet de revisao do contador D6b Documentos-Chave"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Operations",
+ "name": "Packet de revisao do contador D6b",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "declaracao_id",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "naming_rule": "Random"
+}

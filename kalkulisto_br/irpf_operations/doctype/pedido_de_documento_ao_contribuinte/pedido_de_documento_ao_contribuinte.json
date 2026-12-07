@@ -1,0 +1,144 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:title",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "declaracao_id",
+  "checklist_id",
+  "perfil_origem",
+  "sent_at",
+  "received_at",
+  "pendencia_id",
+  "descricao",
+  "state",
+  "title"
+ ],
+ "fields": [
+  {
+   "fieldname": "declaracao_id",
+   "fieldtype": "Link",
+   "label": "Declaracao",
+   "options": "Declaracao IRPF",
+   "reqd": 1,
+   "track_changes": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "checklist_id",
+   "fieldtype": "Link",
+   "label": "Item de Checklist Fiscal",
+   "options": "Checklist do IRPF",
+   "description": "Item fiscal que motivou o pedido. Ao chegar o documento vinculado, a cobertura deste item e atualizada."
+  },
+  {
+   "fieldname": "perfil_origem",
+   "fieldtype": "Select",
+   "label": "Perfil de Origem",
+   "options": "historico\ntipo_renda\npatrimonio\ndependentes\nevento\nmanual",
+   "default": "manual",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sent_at",
+   "fieldtype": "Datetime",
+   "label": "Enviado em",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "received_at",
+   "fieldtype": "Datetime",
+   "label": "Recebido em",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "pendencia_id",
+   "fieldtype": "Link",
+   "label": "Pendencia Vinculada",
+   "options": "Pendencia operacional do IRPF",
+   "description": "Pendencia operacional aberta enquanto este pedido nao for atendido."
+  },
+  {
+   "fieldname": "descricao",
+   "fieldtype": "Text Editor",
+   "label": "Descricao para o cliente"
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "Estado",
+   "options": "rascunho\nenviado\nrecebido\ndispensado",
+   "reqd": 1,
+   "track_changes": 1,
+   "default": "rascunho",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Titulo",
+   "reqd": 1,
+   "in_list_view": 1,
+   "unique": 0
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Operations",
+ "name": "Pedido de documento ao contribuinte",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "naming_rule": "By fieldname",
+ "title_field": "title",
+ "show_title_field_in_link": 1
+}

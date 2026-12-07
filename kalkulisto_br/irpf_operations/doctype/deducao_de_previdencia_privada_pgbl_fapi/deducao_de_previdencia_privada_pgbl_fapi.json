@@ -1,0 +1,120 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "declaracao_id",
+  "titular",
+  "cnpj_instituicao",
+  "nome_instituicao",
+  "tipo_plano",
+  "valor_pago",
+  "dedutivel"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "declaracao_id",
+   "fieldtype": "Link",
+   "label": "Declaracao",
+   "options": "Declaracao IRPF",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "titular",
+   "fieldtype": "Data",
+   "label": "Titular / Dependente",
+   "reqd": 1,
+   "default": "Titular",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cnpj_instituicao",
+   "fieldtype": "Data",
+   "label": "CNPJ da Instituicao",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nome_instituicao",
+   "fieldtype": "Data",
+   "label": "Nome da Instituicao",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tipo_plano",
+   "fieldtype": "Select",
+   "label": "Tipo do Plano",
+   "options": "pgbl\nfapi\nvgbl",
+   "reqd": 1,
+   "default": "pgbl",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "valor_pago",
+   "fieldtype": "Float",
+   "label": "Valor Contribuido (R$)",
+   "reqd": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "dedutivel",
+   "fieldtype": "Check",
+   "label": "Dedutivel?",
+   "read_only": 1,
+   "description": "Apenas PGBL e FAPI sao dedutiveis. O VGBL nao reduz a base de calculo.",
+   "default": "0"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Operations",
+ "name": "Deducao de Previdencia Privada PGBL FAPI",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "declaracao_id",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "Random"
+}

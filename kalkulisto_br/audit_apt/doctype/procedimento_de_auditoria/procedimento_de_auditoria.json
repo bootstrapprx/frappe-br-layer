@@ -1,0 +1,187 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:title",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "engagement_id",
+  "risk_id",
+  "isa_reference",
+  "sample_size",
+  "population",
+  "wp_id",
+  "result",
+  "hours_budget",
+  "hours_actual",
+  "description",
+  "sequence",
+  "state",
+  "title",
+  "assertion_ids"
+ ],
+ "fields": [
+  {
+   "fieldname": "engagement_id",
+   "fieldtype": "Link",
+   "label": "Engagement Id",
+   "options": "Engagement de Auditoria",
+   "reqd": 1
+  },
+  {
+   "fieldname": "risk_id",
+   "fieldtype": "Link",
+   "label": "Risk Id",
+   "options": "Risco de Auditoria ISA 315",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "isa_reference",
+   "fieldtype": "Data",
+   "label": "Isa Reference"
+  },
+  {
+   "fieldname": "sb_4",
+   "fieldtype": "Section Break",
+   "label": "Amostragem",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sample_size",
+   "fieldtype": "Int",
+   "label": "Sample Size"
+  },
+  {
+   "fieldname": "population",
+   "fieldtype": "Float",
+   "label": "Population"
+  },
+  {
+   "fieldname": "wp_id",
+   "fieldtype": "Link",
+   "label": "Wp Id",
+   "options": "Papel de Trabalho",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "label": "Resultado",
+   "options": "no_exception\nexception\ninconclusive",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "col_9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "hours_budget",
+   "fieldtype": "Float",
+   "label": "Hours Budget",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "hours_actual",
+   "fieldtype": "Float",
+   "label": "Hours Actual",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sequence",
+   "fieldtype": "Int",
+   "label": "Sequence",
+   "default": "10",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "State",
+   "options": "planned\nin_progress\ncompleted\nnot_applicable",
+   "default": "planned",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "unique": 0
+  },
+  {
+   "fieldname": "assertion_ids",
+   "fieldtype": "Table MultiSelect",
+   "label": "Assercoes",
+   "options": "Procedimento de Auditoria Assercoes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Audit APT",
+ "name": "Procedimento de Auditoria",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "sequence",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "By fieldname",
+ "title_field": "title",
+ "show_title_field_in_link": 1
+}

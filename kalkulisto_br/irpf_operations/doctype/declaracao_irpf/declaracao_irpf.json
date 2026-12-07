@@ -1,0 +1,924 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:title",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "checklist_pendente",
+  "exercicio",
+  "ano_base",
+  "partner_id",
+  "empresa_origem_id",
+  "cpf",
+  "data_nascimento",
+  "ocupacao_principal",
+  "codigo_ocupacao",
+  "endereco",
+  "tipo_declaracao",
+  "prazo_entrega",
+  "data_entrega",
+  "protocolo_entrega",
+  "possui_conjuge",
+  "conjuge_nome",
+  "conjuge_cpf",
+  "declaracao_conjunta",
+  "irrf_retido_na_fonte",
+  "base_calculo_completo",
+  "imposto_bruto_completo",
+  "saldo_pagar_completo",
+  "aliquota_efetiva_completo",
+  "desconto_simplificado",
+  "base_calculo_simplificado",
+  "imposto_bruto_simplificado",
+  "saldo_pagar_simplificado",
+  "aliquota_efetiva_simplificado",
+  "modelo_recomendado",
+  "economia_modelo_recomendado",
+  "imposto_a_pagar_efetivo",
+  "restituicao_efetiva",
+  "aliquota_efetiva_efetivo",
+  "tax_context_summary",
+  "checklist_total",
+  "checklist_ok",
+  "progresso_checklist",
+  "previous_declaracao_id",
+  "comparison_gap_years",
+  "comparison_result_summary",
+  "comparison_delta_rendimentos_tributaveis",
+  "comparison_delta_deducoes",
+  "comparison_delta_irrf_total",
+  "comparison_delta_resultado",
+  "comparison_context_summary",
+  "comparison_context_result_effect",
+  "comparison_delta_rendimentos_isentos",
+  "comparison_delta_rendimentos_exclusivos",
+  "comparison_delta_total_bens",
+  "comparison_delta_total_dividas",
+  "comparison_active_report",
+  "observacoes",
+  "display_name_computed",
+  "state",
+  "saldo_modelo_recomendado",
+  "base_calculo_efetivo",
+  "imposto_bruto_efetivo",
+  "saldo_pagar_efetivo",
+  "title",
+  "historical_declaracao_count",
+  "total_rendimentos_tributaveis",
+  "total_rendimentos_isentos",
+  "total_rendimentos_exclusivos",
+  "total_inss",
+  "total_irrf_total",
+  "total_dependentes",
+  "total_pensao",
+  "total_saude",
+  "total_instrucao",
+  "total_deducoes_completo",
+  "total_bens",
+  "total_dividas",
+  "total_rendimentos_pf",
+  "total_livro_caixa",
+  "total_carne_leao",
+  "total_irrf_pj",
+  "total_previdencia",
+  "total_doacao_incentivada",
+  "rendimento_isento_ids",
+  "rendimento_exclusivo_ids",
+  "rendimento_pf_ids",
+  "dependente_ids",
+  "pensao_ids",
+  "deducao_instrucao_ids",
+  "previdencia_ids",
+  "doacao_ids",
+  "pagamento_ids",
+  "ganho_capital_ids",
+  "divida_ids",
+  "historical_declaracao_ids"
+ ],
+ "fields": [
+  {
+   "fieldname": "checklist_pendente",
+   "fieldtype": "Int",
+   "label": "Checklist Pendente",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "exercicio",
+   "fieldtype": "Int",
+   "label": "Exercicio",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ano_base",
+   "fieldtype": "Int",
+   "label": "Ano-Base",
+   "reqd": 1,
+   "track_changes": 1,
+   "default": "lambda self: fields.Date.context_today(self).year - 1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_4",
+   "fieldtype": "Section Break",
+   "label": "Identificacao do Contribuinte",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "partner_id",
+   "fieldtype": "Link",
+   "label": "Contato IRPF",
+   "options": "Customer",
+   "track_changes": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "empresa_origem_id",
+   "fieldtype": "Link",
+   "label": "Empresa de Origem",
+   "options": "Customer",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cpf",
+   "fieldtype": "Data",
+   "label": "CPF",
+   "reqd": 1,
+   "track_changes": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "data_nascimento",
+   "fieldtype": "Date",
+   "label": "Data de Nascimento"
+  },
+  {
+   "fieldname": "col_9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ocupacao_principal",
+   "fieldtype": "Data",
+   "label": "Ocupacao Principal"
+  },
+  {
+   "fieldname": "codigo_ocupacao",
+   "fieldtype": "Data",
+   "label": "Codigo de Ocupacao"
+  },
+  {
+   "fieldname": "endereco",
+   "fieldtype": "Data",
+   "label": "Endereco Completo"
+  },
+  {
+   "fieldname": "sb_13",
+   "fieldtype": "Section Break",
+   "label": "Declaracao",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "tipo_declaracao",
+   "fieldtype": "Select",
+   "label": "Tipo de Declaracao",
+   "options": "completo\nsimplificado",
+   "track_changes": 1,
+   "default": "completo",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "prazo_entrega",
+   "fieldtype": "Date",
+   "label": "Prazo de Entrega"
+  },
+  {
+   "fieldname": "data_entrega",
+   "fieldtype": "Date",
+   "label": "Data de Entrega"
+  },
+  {
+   "fieldname": "protocolo_entrega",
+   "fieldtype": "Data",
+   "label": "No. Protocolo de Entrega"
+  },
+  {
+   "fieldname": "col_18",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "possui_conjuge",
+   "fieldtype": "Check",
+   "label": "Possui Conjuge / Companheiro(a)?",
+   "default": "0"
+  },
+  {
+   "fieldname": "conjuge_nome",
+   "fieldtype": "Data",
+   "label": "Nome do Conjuge"
+  },
+  {
+   "fieldname": "conjuge_cpf",
+   "fieldtype": "Data",
+   "label": "CPF do Conjuge"
+  },
+  {
+   "fieldname": "declaracao_conjunta",
+   "fieldtype": "Check",
+   "label": "Declaracao em Conjunto?",
+   "default": "0"
+  },
+  {
+   "fieldname": "sb_23",
+   "fieldtype": "Section Break",
+   "label": "Resumo e Calculo",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_24",
+   "fieldtype": "Section Break",
+   "label": "Rendimentos",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "col_28",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "irrf_retido_na_fonte",
+   "fieldtype": "Float",
+   "label": "(-) IRRF Retido na Fonte (R$)",
+   "description": "Total do IR retido na fonte por todos os pagadores.",
+   "precision": "2"
+  },
+  {
+   "fieldname": "sb_32",
+   "fieldtype": "Section Break",
+   "label": "Deducoes (Modelo Completo)",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "col_36",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sb_39",
+   "fieldtype": "Section Break",
+   "label": "Por Deducoes Legais (Modelo Completo)",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "base_calculo_completo",
+   "fieldtype": "Float",
+   "label": "Base de Calculo - Completo (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "imposto_bruto_completo",
+   "fieldtype": "Float",
+   "label": "Imposto Bruto - Completo (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "saldo_pagar_completo",
+   "fieldtype": "Float",
+   "label": "Saldo a Pagar - Completo (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "aliquota_efetiva_completo",
+   "fieldtype": "Float",
+   "label": "Aliquota Efetiva - Completo (%)",
+   "read_only": 1,
+   "precision": "4"
+  },
+  {
+   "fieldname": "sb_44",
+   "fieldtype": "Section Break",
+   "label": "Por Desconto Simplificado",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "desconto_simplificado",
+   "fieldtype": "Float",
+   "label": "Desconto Simplificado (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "base_calculo_simplificado",
+   "fieldtype": "Float",
+   "label": "Base de Calculo - Simplificado (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "imposto_bruto_simplificado",
+   "fieldtype": "Float",
+   "label": "Imposto Bruto - Simplificado (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "col_48",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "saldo_pagar_simplificado",
+   "fieldtype": "Float",
+   "label": "Saldo a Pagar - Simplificado (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "aliquota_efetiva_simplificado",
+   "fieldtype": "Float",
+   "label": "Aliquota Efetiva - Simplificado (%)",
+   "read_only": 1,
+   "precision": "4"
+  },
+  {
+   "fieldname": "sb_51",
+   "fieldtype": "Section Break",
+   "label": "Apuracao Escolhida",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "modelo_recomendado",
+   "fieldtype": "Select",
+   "label": "Modelo Recomendado",
+   "options": "completo\nsimplificado\nempate",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "economia_modelo_recomendado",
+   "fieldtype": "Float",
+   "label": "Economia com Modelo Recomendado (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "imposto_a_pagar_efetivo",
+   "fieldtype": "Float",
+   "label": "Imposto a Pagar (R$)",
+   "read_only": 1,
+   "description": "Valor positivo quando ha imposto a pagar; 0 caso contrario.",
+   "precision": "2"
+  },
+  {
+   "fieldname": "col_55",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "restituicao_efetiva",
+   "fieldtype": "Float",
+   "label": "Restituicao (R$)",
+   "read_only": 1,
+   "description": "Valor positivo quando ha restituicao; 0 caso contrario.",
+   "precision": "2"
+  },
+  {
+   "fieldname": "aliquota_efetiva_efetivo",
+   "fieldtype": "Float",
+   "label": "Aliquota Efetiva (%)",
+   "read_only": 1,
+   "precision": "4"
+  },
+  {
+   "fieldname": "sb_58",
+   "fieldtype": "Section Break",
+   "label": "Contexto do Ano-Base",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "tax_context_summary",
+   "fieldtype": "Data",
+   "label": "Contexto Tributario do Ano-Base",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_60",
+   "fieldtype": "Section Break",
+   "label": "Patrimonio em 31/12",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_63",
+   "fieldtype": "Section Break",
+   "label": "Rendimentos",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_67",
+   "fieldtype": "Section Break",
+   "label": "Deducoes",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_72",
+   "fieldtype": "Section Break",
+   "label": "Doacoes e Pagamentos",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_75",
+   "fieldtype": "Section Break",
+   "label": "Ganhos de Capital",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_77",
+   "fieldtype": "Section Break",
+   "label": "Bens e Direitos",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_79",
+   "fieldtype": "Section Break",
+   "label": "Checklist",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "checklist_total",
+   "fieldtype": "Int",
+   "label": "Checklist Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checklist_ok",
+   "fieldtype": "Int",
+   "label": "Checklist Ok",
+   "read_only": 1
+  },
+  {
+   "fieldname": "progresso_checklist",
+   "fieldtype": "Float",
+   "label": "Progresso (%)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_83",
+   "fieldtype": "Section Break",
+   "label": "Comparacao Ativa",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_84",
+   "fieldtype": "Section Break",
+   "label": "Referencia de Comparacao",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "previous_declaracao_id",
+   "fieldtype": "Link",
+   "label": "Ano Anterior de Referencia",
+   "options": "Declaracao IRPF",
+   "read_only": 1
+  },
+  {
+   "fieldname": "comparison_gap_years",
+   "fieldtype": "Int",
+   "label": "Intervalo de Anos",
+   "read_only": 1
+  },
+  {
+   "fieldname": "comparison_result_summary",
+   "fieldtype": "Data",
+   "label": "Resumo da Comparacao",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_88",
+   "fieldtype": "Section Break",
+   "label": "Deltas Principais",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "comparison_delta_rendimentos_tributaveis",
+   "fieldtype": "Float",
+   "label": "Delta Rendimentos Tributaveis (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "comparison_delta_deducoes",
+   "fieldtype": "Float",
+   "label": "Delta Deducoes (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "comparison_delta_irrf_total",
+   "fieldtype": "Float",
+   "label": "Delta IRRF Total (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "comparison_delta_resultado",
+   "fieldtype": "Float",
+   "label": "Delta Resultado Recomendado (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "sb_93",
+   "fieldtype": "Section Break",
+   "label": "Mudancas de Contexto",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "comparison_context_summary",
+   "fieldtype": "Data",
+   "label": "Resumo do Contexto Tributario",
+   "read_only": 1
+  },
+  {
+   "fieldname": "comparison_context_result_effect",
+   "fieldtype": "Float",
+   "label": "Efeito do Contexto Tributario (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "comparison_delta_rendimentos_isentos",
+   "fieldtype": "Float",
+   "label": "Delta Rendimentos Isentos (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "col_97",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "comparison_delta_rendimentos_exclusivos",
+   "fieldtype": "Float",
+   "label": "Delta Rendimentos Exclusivos (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "comparison_delta_total_bens",
+   "fieldtype": "Float",
+   "label": "Delta Bens (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "comparison_delta_total_dividas",
+   "fieldtype": "Float",
+   "label": "Delta Dividas (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "sb_101",
+   "fieldtype": "Section Break",
+   "label": "Leitura Operacional",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "comparison_active_report",
+   "fieldtype": "Text Editor",
+   "label": "Relatorio de Comparacao Ativa",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_103",
+   "fieldtype": "Section Break",
+   "label": "Linha do Tempo",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_105",
+   "fieldtype": "Section Break",
+   "label": "Alertas e Notas",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "observacoes",
+   "fieldtype": "Text Editor",
+   "label": "Observacoes Gerais / Alertas"
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "display_name_computed",
+   "fieldtype": "Data",
+   "label": "Display Name Computed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "rascunho\nem_revisao\npronta\nentregue",
+   "track_changes": 1,
+   "default": "rascunho",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "saldo_modelo_recomendado",
+   "fieldtype": "Float",
+   "label": "Resultado no Modelo Recomendado (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "base_calculo_efetivo",
+   "fieldtype": "Float",
+   "label": "Base de Calculo Efetiva (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "imposto_bruto_efetivo",
+   "fieldtype": "Float",
+   "label": "Imposto Devido (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "saldo_pagar_efetivo",
+   "fieldtype": "Float",
+   "label": "Saldo Efetivo (R$)",
+   "read_only": 1,
+   "description": "Positivo = restituicao; negativo = imposto a pagar.",
+   "precision": "2"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Nome Completo",
+   "reqd": 1,
+   "in_list_view": 1,
+   "unique": 0
+  },
+  {
+   "fieldname": "sb_indicadores",
+   "fieldtype": "Section Break",
+   "label": "Indicadores",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "historical_declaracao_count",
+   "fieldtype": "Int",
+   "label": "Qtd. Anos Anteriores",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_rendimentos_tributaveis",
+   "fieldtype": "Float",
+   "label": "Rendimentos Tributaveis Totais (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_rendimentos_isentos",
+   "fieldtype": "Float",
+   "label": "Rendimentos Isentos Totais (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_rendimentos_exclusivos",
+   "fieldtype": "Float",
+   "label": "Rendimentos Exclusivos Totais (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_inss",
+   "fieldtype": "Float",
+   "label": "(-) INSS Total Dedutivel (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_irrf_total",
+   "fieldtype": "Float",
+   "label": "IRRF Total (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_dependentes",
+   "fieldtype": "Float",
+   "label": "(-) Deducao Dependentes (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_pensao",
+   "fieldtype": "Float",
+   "label": "(-) Pensao Alimenticia (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_saude",
+   "fieldtype": "Float",
+   "label": "(-) Despesas Medicas / Saude (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_instrucao",
+   "fieldtype": "Float",
+   "label": "(-) Despesas com Instrucao (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_deducoes_completo",
+   "fieldtype": "Float",
+   "label": "Total Deducoes - Modelo Completo (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_bens",
+   "fieldtype": "Float",
+   "label": "Bens em 31/12/Ano Base (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_dividas",
+   "fieldtype": "Float",
+   "label": "Dividas em 31/12/Ano Base (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_rendimentos_pf",
+   "fieldtype": "Float",
+   "label": "Total Rendimentos PF",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_livro_caixa",
+   "fieldtype": "Float",
+   "label": "Total Livro Caixa",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_carne_leao",
+   "fieldtype": "Float",
+   "label": "Total Carne-Leao Pago",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_irrf_pj",
+   "fieldtype": "Float",
+   "label": "IRRF Retido (PJ)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_previdencia",
+   "fieldtype": "Float",
+   "label": "(-) PGBL / FAPI (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_doacao_incentivada",
+   "fieldtype": "Float",
+   "label": "Total Doacoes Incentivadas (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "rendimento_isento_ids",
+   "fieldtype": "Table",
+   "label": "Rendimentos Isentos / Nao Tributaveis",
+   "options": "Rendimento Isento Nao Tributavel"
+  },
+  {
+   "fieldname": "rendimento_exclusivo_ids",
+   "fieldtype": "Table",
+   "label": "Rendimentos Exclusivos / Definitivos",
+   "options": "Rendimento Sujeito a Tributacao Exclusiva Definitiva"
+  },
+  {
+   "fieldname": "rendimento_pf_ids",
+   "fieldtype": "Table",
+   "label": "Rendimentos PF/Exterior",
+   "options": "Rendimentos de PF e Exterior Carne-Leao"
+  },
+  {
+   "fieldname": "dependente_ids",
+   "fieldtype": "Table",
+   "label": "Dependentes",
+   "options": "Deducao de Dependente do IRPF"
+  },
+  {
+   "fieldname": "pensao_ids",
+   "fieldtype": "Table",
+   "label": "Pensao Alimenticia",
+   "options": "Deducao de Pensao Alimenticia do IRPF"
+  },
+  {
+   "fieldname": "deducao_instrucao_ids",
+   "fieldtype": "Table",
+   "label": "Despesas com Instrucao",
+   "options": "Deducao de Instrucao Educacao do IRPF"
+  },
+  {
+   "fieldname": "previdencia_ids",
+   "fieldtype": "Table",
+   "label": "Previdencia Privada",
+   "options": "Deducao de Previdencia Privada PGBL FAPI"
+  },
+  {
+   "fieldname": "doacao_ids",
+   "fieldtype": "Table",
+   "label": "Doacoes Efetuadas",
+   "options": "Doacoes Efetuadas Incentivadas e Comuns"
+  },
+  {
+   "fieldname": "pagamento_ids",
+   "fieldtype": "Table",
+   "label": "Pagamentos Informativos",
+   "options": "Pagamentos Efetuados Informativos"
+  },
+  {
+   "fieldname": "ganho_capital_ids",
+   "fieldtype": "Table",
+   "label": "Ganhos de Capital (GCAP)",
+   "options": "Ganhos de Capital e Renda Variavel Consolidado"
+  },
+  {
+   "fieldname": "divida_ids",
+   "fieldtype": "Table",
+   "label": "Dividas e Onus Reais",
+   "options": "Divida e Onus Real do IRPF"
+  },
+  {
+   "fieldname": "historical_declaracao_ids",
+   "fieldtype": "Table MultiSelect",
+   "label": "Anos Anteriores",
+   "options": "Declaracao IRPF Anos Anteriores"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Operations",
+ "name": "Declaracao IRPF",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "ano_base",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "naming_rule": "By fieldname",
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "partner_id,cpf,ano_base"
+}

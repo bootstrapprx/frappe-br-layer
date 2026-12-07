@@ -1,0 +1,144 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"hdr1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Kalkulisto BR - Contabilidade e Tributos Brasileiros</b></span>\", \"col\": 12}}, {\"id\": \"card1\", \"type\": \"card\", \"data\": {\"card_name\": \"Documentos\", \"col\": 4}}]",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "organization",
+ "idx": 2,
+ "is_hidden": 0,
+ "label": "Contabilidade e Tributos Brasileiros",
+ "links": [
+  {
+   "hidden": 0,
+   "label": "Documentos",
+   "links": [
+    "Anexo do Simples Nacional",
+    "Apuracao de DAS",
+    "CFOP Brasileiro",
+    "CST COFINS",
+    "CST ICMS",
+    "CST PIS",
+    "Empresa no Simples Nacional",
+    "Faixa de Aliquota do Simples",
+    "Log de Alteracao de Lock Date",
+    "Regra Tributaria BR"
+   ],
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Anexo do Simples Nacional",
+   "link_count": 0,
+   "link_to": "Anexo do Simples Nacional",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Apuracao de DAS",
+   "link_count": 0,
+   "link_to": "Apuracao de DAS",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "CFOP Brasileiro",
+   "link_count": 0,
+   "link_to": "CFOP Brasileiro",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "CST COFINS",
+   "link_count": 0,
+   "link_to": "CST COFINS",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "CST ICMS",
+   "link_count": 0,
+   "link_to": "CST ICMS",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "CST PIS",
+   "link_count": 0,
+   "link_to": "CST PIS",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Empresa no Simples Nacional",
+   "link_count": 0,
+   "link_to": "Empresa no Simples Nacional",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Faixa de Aliquota do Simples",
+   "link_count": 0,
+   "link_to": "Faixa de Aliquota do Simples",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Log de Alteracao de Lock Date",
+   "link_count": 0,
+   "link_to": "Log de Alteracao de Lock Date",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Regra Tributaria BR",
+   "link_count": 0,
+   "link_to": "Regra Tributaria BR",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Brazilian Tax and Accounting",
+ "name": "Contabilidade e Tributos Brasileiros",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 2.0,
+ "shortcuts": [],
+ "title": "Contabilidade e Tributos Brasileiros"
+}

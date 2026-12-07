@@ -1,0 +1,196 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "numero",
+  "serie",
+  "ambiente",
+  "company_id",
+  "account_move_id",
+  "chave_acesso",
+  "protocolo",
+  "data_emissao",
+  "data_autorizacao",
+  "xml_assinado",
+  "xml_retorno",
+  "estado",
+  "danfe_pdf",
+  "contingencia_tipo",
+  "motivo_cancelamento",
+  "data_cancelamento"
+ ],
+ "fields": [
+  {
+   "fieldname": "numero",
+   "fieldtype": "Int",
+   "label": "Numero",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "serie",
+   "fieldtype": "Data",
+   "label": "Serie",
+   "length": 3,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ambiente",
+   "fieldtype": "Select",
+   "label": "Ambiente",
+   "options": "1\n2",
+   "default": "2",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company_id",
+   "fieldtype": "Link",
+   "label": "Company Id",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_4",
+   "fieldtype": "Section Break",
+   "label": "Documento Fiscal",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "account_move_id",
+   "fieldtype": "Link",
+   "label": "Account Move Id",
+   "options": "Sales Invoice"
+  },
+  {
+   "fieldname": "chave_acesso",
+   "fieldtype": "Data",
+   "label": "Chave Acesso",
+   "length": 44,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "protocolo",
+   "fieldtype": "Data",
+   "label": "Protocolo"
+  },
+  {
+   "fieldname": "col_8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "data_emissao",
+   "fieldtype": "Datetime",
+   "label": "Data Emissao",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "data_autorizacao",
+   "fieldtype": "Datetime",
+   "label": "Data Autorizacao"
+  },
+  {
+   "fieldname": "sb_11",
+   "fieldtype": "Section Break",
+   "label": "XML",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "xml_assinado",
+   "fieldtype": "Text",
+   "label": "Xml Assinado"
+  },
+  {
+   "fieldname": "sb_13",
+   "fieldtype": "Section Break",
+   "label": "Retorno SEFAZ",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "xml_retorno",
+   "fieldtype": "Text",
+   "label": "Xml Retorno"
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "estado",
+   "fieldtype": "Select",
+   "label": "Estado",
+   "options": "rascunho\nvalidando\nenviando\nautorizado\nrejeitado\ncancelado\ninutilizado\ncontingencia",
+   "default": "rascunho",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "danfe_pdf",
+   "fieldtype": "Attach",
+   "label": "Danfe Pdf"
+  },
+  {
+   "fieldname": "contingencia_tipo",
+   "fieldtype": "Select",
+   "label": "Contingencia Tipo",
+   "options": "scan\nsvc_an\nsvc_rs",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "motivo_cancelamento",
+   "fieldtype": "Data",
+   "label": "Motivo Cancelamento"
+  },
+  {
+   "fieldname": "data_cancelamento",
+   "fieldtype": "Datetime",
+   "label": "Data Cancelamento"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Brazilian Fiscal Documents",
+ "name": "Nota Fiscal Eletronica",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "Random",
+ "search_fields": "numero,chave_acesso"
+}

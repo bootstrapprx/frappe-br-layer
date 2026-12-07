@@ -1,0 +1,130 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "declaracao_id",
+  "alimentando",
+  "cpf",
+  "valor_pago",
+  "base_legal",
+  "fonte_pagamento",
+  "observacao",
+  "tipo",
+  "dedutivel"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "declaracao_id",
+   "fieldtype": "Link",
+   "label": "Declaracao",
+   "options": "Declaracao IRPF",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "alimentando",
+   "fieldtype": "Data",
+   "label": "Nome do Alimentando",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cpf",
+   "fieldtype": "Data",
+   "label": "CPF do Alimentando",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valor_pago",
+   "fieldtype": "Float",
+   "label": "Valor Pago no Ano (R$)",
+   "precision": "2",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "base_legal",
+   "fieldtype": "Data",
+   "label": "Base Legal",
+   "description": "Ex.: decisao judicial ou escritura publica.",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "fonte_pagamento",
+   "fieldtype": "Data",
+   "label": "Fonte / Forma de Pagamento",
+   "description": "Ex.: desconto em folha."
+  },
+  {
+   "fieldname": "observacao",
+   "fieldtype": "Data",
+   "label": "Observacao"
+  },
+  {
+   "fieldname": "tipo",
+   "fieldtype": "Select",
+   "label": "Tipo de Acordo",
+   "options": "judicial\nescritura\ninformal",
+   "description": "Apenas decisao judicial ou escritura publica sao dedutiveis.",
+   "default": "judicial",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "dedutivel",
+   "fieldtype": "Check",
+   "label": "Dedutivel?",
+   "read_only": 1,
+   "default": "0"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Operations",
+ "name": "Deducao de Pensao Alimenticia do IRPF",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "declaracao_id",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "Random"
+}

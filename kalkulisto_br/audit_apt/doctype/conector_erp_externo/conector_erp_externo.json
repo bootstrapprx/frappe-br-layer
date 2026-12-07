@@ -1,0 +1,173 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:title",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "connector_type",
+  "engagement_id",
+  "active",
+  "host",
+  "port",
+  "database",
+  "username",
+  "password_key",
+  "remote_path",
+  "db_driver",
+  "title"
+ ],
+ "fields": [
+  {
+   "fieldname": "connector_type",
+   "fieldtype": "Select",
+   "label": "Tipo",
+   "options": "odoo_xmlrpc\nsap_odata\ntotvs_rest\ncsv_sftp\nsql_direct",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "engagement_id",
+   "fieldtype": "Link",
+   "label": "Engagement Id",
+   "options": "Engagement de Auditoria",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_3",
+   "fieldtype": "Section Break",
+   "label": "Autenticacao / Localizacao",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "host",
+   "fieldtype": "Data",
+   "label": "Host",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "port",
+   "fieldtype": "Int",
+   "label": "Port",
+   "description": "0 = usar porta padrao do protocolo",
+   "default": "0"
+  },
+  {
+   "fieldname": "database",
+   "fieldtype": "Data",
+   "label": "Database"
+  },
+  {
+   "fieldname": "col_7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "username",
+   "fieldtype": "Data",
+   "label": "Username"
+  },
+  {
+   "fieldname": "password_key",
+   "fieldtype": "Data",
+   "label": "Password Key",
+   "description": "Nome da chave em ir.config_parameter onde a senha esta armazenada."
+  },
+  {
+   "fieldname": "sb_10",
+   "fieldtype": "Section Break",
+   "label": "Parametros Adicionais",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "remote_path",
+   "fieldtype": "Data",
+   "label": "Remote Path",
+   "description": "Caminho do arquivo (SFTP), nome do EntitySet (SAP/TOTVS) ou query SQL."
+  },
+  {
+   "fieldname": "db_driver",
+   "fieldtype": "Select",
+   "label": "Driver SQL",
+   "options": "postgresql\nmssql",
+   "default": "postgresql",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "unique": 0
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Audit APT",
+ "name": "Conector ERP Externo",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR Audit Partner",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "By fieldname",
+ "title_field": "title",
+ "show_title_field_in_link": 1
+}

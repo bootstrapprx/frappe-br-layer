@@ -1,0 +1,74 @@
+[
+ {
+  "doctype": "Role",
+  "name": "Accounts Manager",
+  "role_name": "Accounts Manager",
+  "desk_access": 1,
+  "is_custom": 0,
+  "disabled": 0,
+  "description": ""
+ },
+ {
+  "doctype": "Role",
+  "name": "Accounts User",
+  "role_name": "Accounts User",
+  "desk_access": 1,
+  "is_custom": 0,
+  "disabled": 0,
+  "description": ""
+ },
+ {
+  "doctype": "Role",
+  "name": "BR Administrator",
+  "role_name": "BR Administrator",
+  "desk_access": 1,
+  "is_custom": 0,
+  "disabled": 0,
+  "description": "Administração dos módulos Kalkulisto BR."
+ },
+ {
+  "doctype": "Role",
+  "name": "BR Audit Partner",
+  "role_name": "BR Audit Partner",
+  "desk_access": 1,
+  "is_custom": 0,
+  "disabled": 0,
+  "description": "Sócio de Auditoria"
+ },
+ {
+  "doctype": "Role",
+  "name": "BR Manager",
+  "role_name": "BR Manager",
+  "desk_access": 1,
+  "is_custom": 0,
+  "disabled": 0,
+  "description": "Gerente de Auditoria"
+ },
+ {
+  "doctype": "Role",
+  "name": "BR User",
+  "role_name": "BR User",
+  "desk_access": 1,
+  "is_custom": 0,
+  "disabled": 0,
+  "description": "Acesso operacional aos recursos brasileiros autorizados."
+ },
+ {
+  "doctype": "Role",
+  "name": "HR Manager",
+  "role_name": "HR Manager",
+  "desk_access": 1,
+  "is_custom": 0,
+  "disabled": 0,
+  "description": ""
+ },
+ {
+  "doctype": "Role",
+  "name": "System Manager",
+  "role_name": "System Manager",
+  "desk_access": 1,
+  "is_custom": 0,
+  "disabled": 0,
+  "description": ""
+ }
+]

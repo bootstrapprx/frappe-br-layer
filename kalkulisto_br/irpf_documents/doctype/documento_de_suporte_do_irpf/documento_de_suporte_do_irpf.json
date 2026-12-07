@@ -1,0 +1,219 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:title",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "declaracao_id",
+  "company_id",
+  "tipo_documento",
+  "origem",
+  "ano_referencia",
+  "checklist_id",
+  "file_name",
+  "file",
+  "mimetype",
+  "file_size",
+  "checksum",
+  "knowledge_attachment_id",
+  "classification_confidence",
+  "extracted_summary",
+  "notes",
+  "state",
+  "title"
+ ],
+ "fields": [
+  {
+   "fieldname": "declaracao_id",
+   "fieldtype": "Link",
+   "label": "Declaracao",
+   "options": "Declaracao IRPF",
+   "reqd": 1,
+   "track_changes": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "company_id",
+   "fieldtype": "Link",
+   "label": "Empresa",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tipo_documento",
+   "fieldtype": "Select",
+   "label": "Tipo do Documento",
+   "options": "informe_rendimentos\nsaude\ninstrucao\npensao\nbens\ndividas\nbancario\nidentificacao\ndeclaracao_anterior\nrecibo_entrega\nprocuracao\noutros",
+   "reqd": 1,
+   "track_changes": 1,
+   "default": "outros",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "origem",
+   "fieldtype": "Select",
+   "label": "Origem",
+   "options": "upload_manual\nknowledge\nmcp",
+   "track_changes": 1,
+   "default": "upload_manual",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ano_referencia",
+   "fieldtype": "Int",
+   "label": "Ano de Referencia"
+  },
+  {
+   "fieldname": "checklist_id",
+   "fieldtype": "Link",
+   "label": "Item do Checklist",
+   "options": "Checklist do IRPF",
+   "track_changes": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "file_name",
+   "fieldtype": "Data",
+   "label": "Nome do Arquivo",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "file",
+   "fieldtype": "Attach",
+   "label": "Arquivo",
+   "reqd": 1
+  },
+  {
+   "fieldname": "mimetype",
+   "fieldtype": "Data",
+   "label": "Tipo MIME",
+   "read_only": 1
+  },
+  {
+   "fieldname": "file_size",
+   "fieldtype": "Int",
+   "label": "Tamanho (bytes)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checksum",
+   "fieldtype": "Data",
+   "label": "Checksum",
+   "read_only": 1
+  },
+  {
+   "fieldname": "knowledge_attachment_id",
+   "fieldtype": "Link",
+   "label": "Anexo no Knowledge",
+   "options": "File",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_13",
+   "fieldtype": "Section Break",
+   "label": "Preparacao MCP",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "classification_confidence",
+   "fieldtype": "Float",
+   "label": "Confianca da Classificacao (%)",
+   "description": "Campo reservado para classificacao automatica futura via MCP.",
+   "precision": "2"
+  },
+  {
+   "fieldname": "extracted_summary",
+   "fieldtype": "Text",
+   "label": "Resumo Extraido",
+   "description": "Campo reservado para resultados futuros de OCR/extracao via MCP."
+  },
+  {
+   "fieldname": "sb_16",
+   "fieldtype": "Section Break",
+   "label": "Observacoes",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Observacoes"
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "recebido\nclassificado\nrevisado",
+   "track_changes": 1,
+   "default": "recebido",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Titulo",
+   "reqd": 1,
+   "in_list_view": 1,
+   "unique": 0
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Documents",
+ "name": "Documento de Suporte do IRPF",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "naming_rule": "By fieldname",
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "declaracao_id,tipo_documento,state"
+}

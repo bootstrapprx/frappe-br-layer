@@ -1,0 +1,162 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company_id",
+  "period",
+  "anexo_id",
+  "aliquota_id",
+  "receita_mes",
+  "rbt12",
+  "fator_r",
+  "aliquota_efetiva",
+  "valor_das",
+  "currency_id",
+  "state",
+  "account_payment_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "company_id",
+   "fieldtype": "Link",
+   "label": "Company Id",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "period",
+   "fieldtype": "Date",
+   "label": "Period",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "anexo_id",
+   "fieldtype": "Link",
+   "label": "Anexo Id",
+   "options": "Anexo do Simples Nacional"
+  },
+  {
+   "fieldname": "aliquota_id",
+   "fieldtype": "Link",
+   "label": "Aliquota Id",
+   "options": "Faixa de Aliquota do Simples"
+  },
+  {
+   "fieldname": "sb_4",
+   "fieldtype": "Section Break",
+   "label": "Valores",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "receita_mes",
+   "fieldtype": "Currency",
+   "label": "Receita Mes",
+   "options": "currency_id",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rbt12",
+   "fieldtype": "Currency",
+   "label": "Rbt12",
+   "options": "currency_id"
+  },
+  {
+   "fieldname": "fator_r",
+   "fieldtype": "Float",
+   "label": "Fator R"
+  },
+  {
+   "fieldname": "col_8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "aliquota_efetiva",
+   "fieldtype": "Float",
+   "label": "Aliquota Efetiva",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valor_das",
+   "fieldtype": "Currency",
+   "label": "Valor Das",
+   "options": "currency_id",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "currency_id",
+   "fieldtype": "Link",
+   "label": "Currency Id",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "State",
+   "options": "rascunho\ncalculado\npago",
+   "default": "rascunho",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "account_payment_id",
+   "fieldtype": "Link",
+   "label": "Account Payment Id",
+   "options": "Payment Entry"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Brazilian Tax and Accounting",
+ "name": "Apuracao de DAS",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "Random"
+}

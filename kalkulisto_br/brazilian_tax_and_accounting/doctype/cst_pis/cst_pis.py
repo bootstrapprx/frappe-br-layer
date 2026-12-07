@@ -1,0 +1,25 @@
+"""Controller for CST PIS (generated from Odoo model br.cst.pis).
+
+Original addon: br_tax_engine
+Every method listed in PARITY.md must be reviewed before production use.
+"""
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+
+
+class CSTPIS(Document):
+    # --- lifecycle -----------------------------------------------------
+    def validate(self):
+        self.run_odoo_validations()
+
+    def run_odoo_validations(self):
+        pass
+
+    # --- validations ported from Odoo ----------------------------------
+        pass
+
+
+    # --- computed fields -----------------------------------------------
+        pass

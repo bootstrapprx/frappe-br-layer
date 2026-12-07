@@ -1,0 +1,271 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:title",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "ref",
+  "engagement_id",
+  "wp_type",
+  "section_code",
+  "preparer_id",
+  "date_prepared",
+  "reviewer_id",
+  "date_reviewed",
+  "approved_by",
+  "version",
+  "parent_id",
+  "objective",
+  "procedure",
+  "conclusion",
+  "state",
+  "is_current",
+  "title",
+  "evidence_count",
+  "assertion_ids"
+ ],
+ "fields": [
+  {
+   "fieldname": "ref",
+   "fieldtype": "Data",
+   "label": "Ref",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_2",
+   "fieldtype": "Section Break",
+   "label": "Identificacao",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "engagement_id",
+   "fieldtype": "Link",
+   "label": "Engagement Id",
+   "options": "Engagement de Auditoria",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "wp_type",
+   "fieldtype": "Select",
+   "label": "Tipo",
+   "options": "permanent\ncurrent\nmemo\ntest\nanalytical",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "section_code",
+   "fieldtype": "Data",
+   "label": "Section Code",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_7",
+   "fieldtype": "Section Break",
+   "label": "Responsaveis",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "preparer_id",
+   "fieldtype": "Link",
+   "label": "Preparer Id",
+   "options": "User",
+   "track_changes": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "date_prepared",
+   "fieldtype": "Date",
+   "label": "Date Prepared"
+  },
+  {
+   "fieldname": "reviewer_id",
+   "fieldtype": "Link",
+   "label": "Reviewer Id",
+   "options": "User",
+   "track_changes": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "date_reviewed",
+   "fieldtype": "Date",
+   "label": "Date Reviewed"
+  },
+  {
+   "fieldname": "col_12",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Version",
+   "read_only": 1,
+   "default": "1"
+  },
+  {
+   "fieldname": "parent_id",
+   "fieldtype": "Link",
+   "label": "Parent Id",
+   "options": "Papel de Trabalho",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_16",
+   "fieldtype": "Section Break",
+   "label": "Conteudo",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "objective",
+   "fieldtype": "Text Editor",
+   "label": "Objective"
+  },
+  {
+   "fieldname": "procedure",
+   "fieldtype": "Text Editor",
+   "label": "Procedure"
+  },
+  {
+   "fieldname": "conclusion",
+   "fieldtype": "Text Editor",
+   "label": "Conclusion"
+  },
+  {
+   "fieldname": "sb_20",
+   "fieldtype": "Section Break",
+   "label": "Evidencias",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_21",
+   "fieldtype": "Section Break",
+   "label": "Historico de Versoes",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "State",
+   "options": "draft\ncompleted\nreviewed\napproved\nlocked",
+   "track_changes": 1,
+   "default": "draft",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "is_current",
+   "fieldtype": "Check",
+   "label": "Is Current",
+   "default": "1"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "unique": 0
+  },
+  {
+   "fieldname": "sb_indicadores",
+   "fieldtype": "Section Break",
+   "label": "Indicadores",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "evidence_count",
+   "fieldtype": "Int",
+   "label": "Evidence Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "assertion_ids",
+   "fieldtype": "Table MultiSelect",
+   "label": "Assercoes",
+   "options": "Papel de Trabalho Assercoes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Audit APT",
+ "name": "Papel de Trabalho",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR Audit Partner",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "section_code",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "naming_rule": "By fieldname",
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "ref,engagement_id"
+}

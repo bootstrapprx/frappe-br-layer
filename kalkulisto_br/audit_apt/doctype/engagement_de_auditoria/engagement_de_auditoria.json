@@ -1,0 +1,226 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "naming_series:",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "client_id",
+  "audit_type",
+  "fiscal_year",
+  "date_start",
+  "date_end",
+  "partner_id",
+  "manager_id",
+  "materiality_id",
+  "naming_series",
+  "wp_count",
+  "finding_count",
+  "team_ids"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_2",
+   "fieldtype": "Section Break",
+   "label": "Identificacao",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "client_id",
+   "fieldtype": "Link",
+   "label": "Client Id",
+   "options": "Customer",
+   "reqd": 1,
+   "track_changes": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "audit_type",
+   "fieldtype": "Select",
+   "label": "Tipo de Auditoria",
+   "options": "statutory\ninternal\ncompliance\nspecial",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "fiscal_year",
+   "fieldtype": "Data",
+   "label": "Fiscal Year",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_6",
+   "fieldtype": "Section Break",
+   "label": "Datas e Equipe",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "date_start",
+   "fieldtype": "Date",
+   "label": "Date Start",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "date_end",
+   "fieldtype": "Date",
+   "label": "Date End",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "partner_id",
+   "fieldtype": "Link",
+   "label": "Partner Id",
+   "options": "User",
+   "track_changes": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_10",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "manager_id",
+   "fieldtype": "Link",
+   "label": "Manager Id",
+   "options": "User",
+   "track_changes": 1
+  },
+  {
+   "fieldname": "sb_13",
+   "fieldtype": "Section Break",
+   "label": "Materialidade",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "materiality_id",
+   "fieldtype": "Link",
+   "label": "Materiality Id",
+   "options": "Calculo de Materialidade ISA 320",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_15",
+   "fieldtype": "Section Break",
+   "label": "Papeis de Trabalho",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_16",
+   "fieldtype": "Section Break",
+   "label": "Achados",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Serie",
+   "options": "ENGA-.YYYY.-.#####",
+   "default": "ENGA-.YYYY.-.#####",
+   "reqd": 1,
+   "hidden": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "set_only_once": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sb_indicadores",
+   "fieldtype": "Section Break",
+   "label": "Indicadores",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "wp_count",
+   "fieldtype": "Int",
+   "label": "Wp Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finding_count",
+   "fieldtype": "Int",
+   "label": "Finding Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "team_ids",
+   "fieldtype": "Table MultiSelect",
+   "label": "Equipe",
+   "options": "Engagement de Auditoria Equipe"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Audit APT",
+ "name": "Engagement de Auditoria",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR Audit Partner",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "date_start",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "naming_rule": "By \"Naming Series\" field",
+ "search_fields": "client_id,fiscal_year"
+}

@@ -1,0 +1,131 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "declaracao_id",
+  "beneficiario",
+  "cpf_cnpj",
+  "tipo",
+  "valor_pago",
+  "dedutivel",
+  "valor_dedutivel",
+  "comprovante",
+  "observacao"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "declaracao_id",
+   "fieldtype": "Link",
+   "label": "Declaracao",
+   "options": "Declaracao IRPF",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "beneficiario",
+   "fieldtype": "Data",
+   "label": "Beneficiario / Prestador",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cpf_cnpj",
+   "fieldtype": "Data",
+   "label": "CPF / CNPJ",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tipo",
+   "fieldtype": "Select",
+   "label": "Tipo",
+   "options": "plano_saude\nmedico\ndentista\npsicologo\nfisioterapeuta\nhospital\nexame\ndec_importado\noutros\nnao_dedutivel",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "valor_pago",
+   "fieldtype": "Float",
+   "label": "Valor Pago (R$)",
+   "precision": "2",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "dedutivel",
+   "fieldtype": "Check",
+   "label": "Dedutivel?",
+   "read_only": 1,
+   "default": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valor_dedutivel",
+   "fieldtype": "Float",
+   "label": "Valor Dedutivel (R$)",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "comprovante",
+   "fieldtype": "Data",
+   "label": "Comprovante",
+   "description": "No. da NF, recibo ou demonstrativo do plano."
+  },
+  {
+   "fieldname": "observacao",
+   "fieldtype": "Data",
+   "label": "Observacao / Alerta"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Operations",
+ "name": "Deducao de Despesa Medica Saude do IRPF",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "declaracao_id",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "Random"
+}

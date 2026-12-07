@@ -1,0 +1,126 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "payslip_ref",
+  "company_id",
+  "currency_id",
+  "period",
+  "valor_fgts",
+  "valor_inss",
+  "valor_irrf",
+  "guia_fgts_pdf",
+  "darf_pdf"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "payslip_ref",
+   "fieldtype": "Data",
+   "label": "Payslip Ref",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "company_id",
+   "fieldtype": "Link",
+   "label": "Company Id",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "currency_id",
+   "fieldtype": "Link",
+   "label": "Currency Id",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "period",
+   "fieldtype": "Date",
+   "label": "Period",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valor_fgts",
+   "fieldtype": "Currency",
+   "label": "Valor Fgts",
+   "options": "currency_id",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valor_inss",
+   "fieldtype": "Currency",
+   "label": "Valor Inss",
+   "options": "currency_id",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valor_irrf",
+   "fieldtype": "Currency",
+   "label": "Valor Irrf",
+   "options": "currency_id",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "guia_fgts_pdf",
+   "fieldtype": "Attach",
+   "label": "Guia Fgts Pdf"
+  },
+  {
+   "fieldname": "darf_pdf",
+   "fieldtype": "Attach",
+   "label": "Darf Pdf"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Brazilian HR Compliance",
+ "name": "Resumo FGTS e DARF",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "Random"
+}

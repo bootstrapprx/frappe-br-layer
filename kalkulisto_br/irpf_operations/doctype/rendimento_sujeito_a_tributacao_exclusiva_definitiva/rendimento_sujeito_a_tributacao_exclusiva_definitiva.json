@@ -1,0 +1,116 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "declaracao_id",
+  "beneficiario",
+  "fonte_pagadora",
+  "cnpj_fonte",
+  "tipo",
+  "descricao",
+  "valor"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_others",
+   "fieldtype": "Section Break",
+   "label": "Complemento",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "declaracao_id",
+   "fieldtype": "Link",
+   "label": "Declaracao",
+   "options": "Declaracao IRPF",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "beneficiario",
+   "fieldtype": "Data",
+   "label": "Beneficiario",
+   "default": "Titular",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "fonte_pagadora",
+   "fieldtype": "Data",
+   "label": "Fonte Pagadora",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cnpj_fonte",
+   "fieldtype": "Data",
+   "label": "CNPJ da Fonte",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tipo",
+   "fieldtype": "Select",
+   "label": "Tipo",
+   "options": "decimo_terceiro\naplicacao_financeira\noutros",
+   "default": "outros",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "descricao",
+   "fieldtype": "Data",
+   "label": "Descricao",
+   "reqd": 1
+  },
+  {
+   "fieldname": "valor",
+   "fieldtype": "Float",
+   "label": "Valor (R$)",
+   "precision": "2"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "IRPF Operations",
+ "name": "Rendimento Sujeito a Tributacao Exclusiva Definitiva",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "BR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "declaracao_id",
+ "sort_order": "DESC",
+ "track_changes": 0,
+ "naming_rule": "Random",
+ "title_field": "descricao",
+ "show_title_field_in_link": 1
+}
