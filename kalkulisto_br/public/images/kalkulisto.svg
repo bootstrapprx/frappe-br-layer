@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Kalkulisto">
+  <title>Kalkulisto</title>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#173D32"/>
+  <g transform="translate(10 10) scale(0.84)" fill="none" stroke="#F6F2E9" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 23V103 M28 64L82 23"/>
+    <path d="M31 64C53 66 56 103 81 103C106 103 109 77 93 72"/>
+  </g>
+</svg>

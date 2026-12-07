@@ -19,4 +19,4 @@ include = ["kalkulisto_br", "kalkulisto_br.*"]
 namespaces = true
 
 [tool.setuptools.package-data]
-kalkulisto_br = ["**/*.json", "**/*.js", "**/*.css", "**/*.csv", "**/*.txt"]
+kalkulisto_br = ["**/*.json", "**/*.js", "**/*.css", "**/*.csv", "**/*.txt", "**/*.svg"]
