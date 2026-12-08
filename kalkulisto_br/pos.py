@@ -282,12 +282,13 @@ def _invoice(settings, profile, pricing, lines, expected_total):
             ],
         }
     )
+    # Grant this server-built invoice access to ERPNext's customer defaults and document lifecycle.
+    invoice.flags.ignore_permissions = True
     invoice.set_missing_values(for_validate=True)
     invoice.calculate_taxes_and_totals()
     if _minor(invoice.grand_total) != expected_total:
         raise Conflict("O total calculado pelo ERPNext mudou. Atualize os preços.")
-    # The integration account has no generic Sales Invoice write permissions.
-    invoice.insert(ignore_permissions=True)
+    invoice.insert()
     if (
         invoice.company != settings.company
         or invoice.pos_profile != profile.name

@@ -25,6 +25,8 @@ Em cada ambiente de homologação, instale ou migre o app e configure o objeto `
 - O catálogo usa a lista de preços que o ERPNext seleciona para o consumidor do perfil. Disponibilize itens vendáveis no próprio UOM de estoque, sem lote, número de série ou conversão de unidade, com preço positivo em centavos. A soma dos preços apresentados precisa coincidir com o total final calculado pelo ERPNext.
 - Mantenha o scheduler e um worker da fila padrão ativos. A confirmação do comprovante acontece em outra transação. O scheduler recupera vendas ainda pendentes após falhas de enfileiramento.
 
+As permissões padrão bloqueiam a conta de integração nos endpoints genéricos de Sales Invoice e no registro privado `Kalkulisto PDV Sale`. O serviço grava a fatura com `ignore_permissions` somente depois de verificar a Company do site, o caixa aberto da conta, o perfil, os itens, os preços e a conta de pagamento configurada. Ele monta o documento no servidor e mantém as validações e a submissão do ERPNext. A conta de integração não recebe permissão de gravar documentos arbitrários pelo REST do Frappe.
+
 ## Contrato
 
 Envie um POST JSON a `/api/method/kalkulisto_br.pos.<operação>`. Inclua `siteId`, `companyRef` e `actorId` em cada chamada. O Frappe envolve a resposta de sucesso em `message`.
