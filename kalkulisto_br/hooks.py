@@ -29,5 +29,6 @@ add_to_apps_screen = [
 # connectors are intentionally optional; integrations are not silently activated.
 
 scheduler_events = {
+    "daily": ["kalkulisto_br.office.open_monthly_competences"],
     "cron": {"* * * * *": ["kalkulisto_br.pos.process_pending_sales"]},
 }

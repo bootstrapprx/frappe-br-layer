@@ -1,0 +1,87 @@
+{
+ "doctype": "DocType",
+ "name": "Solicitacao de Servico Contabil",
+ "module": "Brazilian Foundation",
+ "engine": "InnoDB",
+ "autoname": "hash",
+ "title_field": "empresa",
+ "track_changes": 1,
+ "field_order": [
+  "solicitante",
+  "empresa",
+  "email",
+  "periodicidade",
+  "descricao",
+  "estado",
+  "inicio_do_atendimento"
+ ],
+ "fields": [
+  {
+   "fieldname": "solicitante",
+   "label": "Solicitante",
+   "fieldtype": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "empresa",
+   "label": "Empresa",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "email",
+   "label": "E-mail",
+   "fieldtype": "Data",
+   "options": "Email",
+   "reqd": 1
+  },
+  {
+   "fieldname": "periodicidade",
+   "label": "Periodicidade",
+   "fieldtype": "Select",
+   "options": "Pontual\nMensal\nOutra",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "descricao",
+   "label": "Serviço solicitado",
+   "fieldtype": "Small Text",
+   "reqd": 1
+  },
+  {
+   "fieldname": "estado",
+   "label": "Situação",
+   "fieldtype": "Select",
+   "options": "Recebida\nAceita\nEncerrada",
+   "default": "Recebida",
+   "in_list_view": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "inicio_do_atendimento",
+   "label": "Início do acompanhamento",
+   "fieldtype": "Date",
+   "permlevel": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "Kalkulisto Office Intake",
+   "create": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  }
+ ]
+}
