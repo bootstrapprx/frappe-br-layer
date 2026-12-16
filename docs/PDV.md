@@ -12,14 +12,14 @@ Em cada ambiente de homologação, instale ou migre o app e configure o objeto `
     "site_id": "identificador-do-site-no-freddo",
     "site_name": "pdv-hml.localhost",
     "company": "Empresa de Homologação",
-    "user": "pdv-integracao@example.invalid",
+    "user": "pdv-integracao@example.com",
     "pos_profile": "PDV Homologação",
     "cash_mode": "Dinheiro"
   }
 }
 ```
 
-- Use uma conta dedicada com chave e segredo de API, sem papéis de vendas, estoque, contas ou administração. O BFF conserva as credenciais no servidor.
+- Use uma conta dedicada do tipo Website User com chave e segredo de API. No Role Permission Manager, atribua a ela um papel próprio, sem Desk Access, com apenas a permissão `Select` em `Account`. Em User Permissions, limite essa seleção à conta a receber do consumidor do perfil, com `Applicable For` definido como `Account`. O BFF conserva as credenciais no servidor.
 - Configure a Company e a lista de preços da operação em BRL. Defina um consumidor padrão no POS Profile. O perfil indica o depósito, se há movimento de estoque e as regras fiscais do documento contábil. O modo de pagamento selecionado precisa ter tipo `Cash` e conta `Cash` em BRL na Company.
 - Configure `POS Settings → Invoice Type` como `Sales Invoice`. Um operador autorizado abre o caixa diário atribuindo a POS Opening Entry à conta dedicada e ao perfil configurado. Informe um saldo inicial para o modo em dinheiro.
 - O catálogo usa a lista de preços que o ERPNext seleciona para o consumidor do perfil. Disponibilize itens vendáveis no próprio UOM de estoque, sem lote, número de série ou conversão de unidade, com preço positivo em centavos. A soma dos preços apresentados precisa coincidir com o total final calculado pelo ERPNext.
@@ -40,6 +40,6 @@ Envie um POST JSON a `/api/method/kalkulisto_br.pos.<operação>`. Inclua `siteI
 | `get_sale` | `saleId` | Estado da venda |
 | `download` | `saleId` | `filename`, `contentType`, `contentBase64` |
 
-O estado da venda inclui `saleId`, `invoiceRef`, `totalMinor`, `currency`, `fiscalStatus` (`pending` ou `simulated`) e `receiptAvailable`. Uma criação retorna 201 e um reenvio idêntico retorna 200. O fechamento do caixa após uma criação não impede seu reenvio. Um carrinho alterado com a mesma chave, um caixa indisponível ou um total divergente retorna 409. Para baixar o comprovante, consulte a venda até `receiptAvailable` tornar-se verdadeiro. O download exige o mesmo site, Company e `actorId` da venda.
+O estado da venda inclui `saleId`, `invoiceRef`, `totalMinor`, `currency`, `fiscalStatus` (`pending` ou `simulated`) e `receiptAvailable`. Uma criação retorna 201 e um reenvio idêntico retorna 200, mesmo após o fechamento do caixa. Respostas 409 incluem `message.code`. O código `IDEMPOTENCY_CONFLICT` indica que a chave pertence a outra venda. O código `SALE_INPUT_CHANGED` indica que o caixa, os itens ou o total precisam ser atualizados. Para baixar o comprovante, consulte a venda até `receiptAvailable` tornar-se verdadeiro. O download exige o mesmo site, Company e `actorId` da venda.
 
 A venda confirma uma Sales Invoice no ERPNext. O comprovante de texto é privado e traz a marca **SEM VALOR FISCAL**. O fluxo de homologação não emite documento fiscal nem transmite dados a autoridades fiscais.

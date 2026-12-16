@@ -10,6 +10,8 @@ import frappe
 from erpnext.accounts.doctype.pos_profile.pos_profile import get_item_groups
 from erpnext.stock.get_item_details import get_item_price
 from frappe.utils import getdate, today
+from werkzeug.exceptions import Conflict
+from werkzeug.wrappers import Response
 
 SALE = "Kalkulisto PDV Sale"
 CURRENCY = "BRL"
@@ -22,12 +24,18 @@ class BadRequest(frappe.ValidationError):
     http_status_code = 400
 
 
-class Conflict(frappe.ValidationError):
-    http_status_code = 409
-
-
 class Unavailable(frappe.ValidationError):
     http_status_code = 503
+
+
+def _conflict(code):
+    return Conflict(
+        response=Response(
+            json.dumps({"message": {"code": code}}),
+            status=409,
+            mimetype="application/json",
+        )
+    )
 
 
 def _identifier(value, maximum=140):
@@ -39,7 +47,7 @@ def _identifier(value, maximum=140):
     )
 
 
-def _attest(site_id, company_ref, actor_id):
+def _attest(site_id, company_ref, actor_id, *, for_update=False):
     frappe.flags.disable_traceback = True
     settings = frappe._dict(frappe.conf.get("kalkulisto_pdv") or {})
     if (
@@ -54,7 +62,8 @@ def _attest(site_id, company_ref, actor_id):
         settings.site_name != frappe.local.site
         or settings.site_id != site_id
         or settings.company != company_ref
-        or frappe.db.get_value("Company", company_ref, "name") != company_ref
+        or frappe.db.get_value("Company", company_ref, "name", for_update=for_update)
+        != company_ref
     ):
         raise frappe.PermissionError("Site ou empresa do PDV inválidos.")
     return settings
@@ -252,9 +261,9 @@ def _invoice(settings, profile, pricing, lines, expected_total):
                 "rate": rate_minor / 100,
             }
     if rows.keys() != lines.keys():
-        raise Conflict("Algum item do carrinho não está disponível no PDV.")
+        raise _conflict("SALE_INPUT_CHANGED")
     if sum(_minor(row["rate"]) * row["qty"] for row in rows.values()) != expected_total:
-        raise Conflict("O total do carrinho mudou. Atualize os preços.")
+        raise _conflict("SALE_INPUT_CHANGED")
 
     invoice = frappe.get_doc(
         {
@@ -287,7 +296,7 @@ def _invoice(settings, profile, pricing, lines, expected_total):
     invoice.set_missing_values(for_validate=True)
     invoice.calculate_taxes_and_totals()
     if _minor(invoice.grand_total) != expected_total:
-        raise Conflict("O total calculado pelo ERPNext mudou. Atualize os preços.")
+        raise _conflict("SALE_INPUT_CHANGED")
     invoice.insert()
     if (
         invoice.company != settings.company
@@ -297,13 +306,13 @@ def _invoice(settings, profile, pricing, lines, expected_total):
         or _minor(invoice.grand_total) != expected_total
         or _minor(invoice.paid_amount) != expected_total
     ):
-        raise Conflict("O total calculado pelo ERPNext mudou. Atualize os preços.")
+        raise _conflict("SALE_INPUT_CHANGED")
     invoice.submit()
     if (
         _minor(invoice.grand_total) != expected_total
         or _minor(invoice.paid_amount) != expected_total
     ):
-        raise Conflict("O total calculado pelo ERPNext mudou. Atualize os preços.")
+        raise _conflict("SALE_INPUT_CHANGED")
     return invoice
 
 
@@ -405,7 +414,8 @@ def create_sale(
     paymentMethod,
     expectedTotalMinor,
 ):
-    settings = _attest(siteId, companyRef, actorId)
+    # Serialize claims against the configured Company before checking the unique key.
+    settings = _attest(siteId, companyRef, actorId, for_update=True)
     if not _identifier(idempotencyKey, 128):
         raise BadRequest("Chave de idempotência inválida.")
     lines, fingerprint = _sale_request(
@@ -413,8 +423,25 @@ def create_sale(
     )
     sale_id = _digest([settings.site_id, settings.company, actorId, idempotencyKey])
 
-    # The unique row claims the key in the same transaction as the submitted invoice.
-    frappe.get_doc(
+    sale = frappe.db.get_value(
+        SALE,
+        sale_id,
+        ["name", "request_hash", "invoice_ref", "total_minor", "receipt"],
+        as_dict=True,
+        for_update=True,
+    )
+    if sale:
+        if sale.request_hash != fingerprint:
+            raise _conflict("IDEMPOTENCY_CONFLICT")
+        return {**_sale_result(sale), "replayed": True}
+
+    profile = _profile(settings)
+    if _opening(settings, for_update=True) != registerId:
+        raise _conflict("SALE_INPUT_CHANGED")
+    if frappe.db.get_single_value("POS Settings", "invoice_type") != "Sales Invoice":
+        raise Unavailable("O PDV deve estar configurado para Sales Invoice.")
+    invoice = _invoice(settings, profile, _pricing(profile), lines, expectedTotalMinor)
+    sale = frappe.get_doc(
         {
             "doctype": SALE,
             "name": sale_id,
@@ -422,32 +449,15 @@ def create_sale(
             "company": settings.company,
             "actor_id": actorId,
             "request_hash": fingerprint,
+            "invoice_ref": invoice.name,
+            "total_minor": expectedTotalMinor,
+            "register_ref": registerId,
         }
-    ).db_insert(ignore_if_duplicate=True)
-    sale = frappe.get_doc(SALE, sale_id, for_update=True)
-    if sale.request_hash != fingerprint:
-        raise Conflict("A chave de idempotência já está associada a outra venda.")
-    replayed = bool(sale.invoice_ref)
-    if not replayed:
-        profile = _profile(settings)
-        if _opening(settings, for_update=True) != registerId:
-            raise Conflict("O caixa selecionado não está aberto.")
-        if (
-            frappe.db.get_single_value("POS Settings", "invoice_type")
-            != "Sales Invoice"
-        ):
-            raise Unavailable("O PDV deve estar configurado para Sales Invoice.")
-        invoice = _invoice(
-            settings, profile, _pricing(profile), lines, expectedTotalMinor
-        )
-        sale.invoice_ref = invoice.name
-        sale.total_minor = expectedTotalMinor
-        sale.register_ref = registerId
-        sale.db_update()
-        frappe.db.after_commit.add(lambda: _enqueue_receipt(sale_id))
-
-    frappe.local.response["http_status_code"] = 200 if replayed else 201
-    return {**_sale_result(sale), "replayed": replayed}
+    )
+    sale.db_insert()
+    frappe.db.after_commit.add(lambda: _enqueue_receipt(sale_id))
+    frappe.local.response["http_status_code"] = 201
+    return {**_sale_result(sale), "replayed": False}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -461,7 +471,7 @@ def get_sale(siteId, companyRef, actorId, saleId):
 def download(siteId, companyRef, actorId, saleId):
     sale = _get_sale(_attest(siteId, companyRef, actorId), actorId, saleId)
     if not sale.receipt:
-        raise Conflict("Comprovante simulado em processamento.")
+        raise _conflict("RECEIPT_PENDING")
     return {
         "filename": f"comprovante-simulado-{sale.name}.txt",
         "contentType": "text/plain; charset=utf-8",

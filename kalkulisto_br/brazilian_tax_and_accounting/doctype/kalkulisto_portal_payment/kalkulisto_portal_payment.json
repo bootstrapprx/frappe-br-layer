@@ -1,0 +1,37 @@
+{
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "site_id",
+  "company",
+  "actor_id",
+  "actor_name",
+  "idempotency_key",
+  "request_hash",
+  "invoice_ref",
+  "payment_entry_ref",
+  "amount_minor",
+  "payment_date",
+  "payment_mode",
+  "status"
+ ],
+ "fields": [
+  {"fieldname": "site_id", "fieldtype": "Data", "label": "Site ID", "reqd": 1},
+  {"fieldname": "company", "fieldtype": "Link", "label": "Company", "options": "Company", "reqd": 1},
+  {"fieldname": "actor_id", "fieldtype": "Data", "label": "Actor ID", "reqd": 1},
+  {"fieldname": "actor_name", "fieldtype": "Data", "label": "Actor Name"},
+  {"fieldname": "idempotency_key", "fieldtype": "Data", "label": "Idempotency Key", "reqd": 1},
+  {"fieldname": "request_hash", "fieldtype": "Data", "label": "Request Hash", "reqd": 1},
+  {"fieldname": "invoice_ref", "fieldtype": "Link", "label": "Sales Invoice", "options": "Sales Invoice", "reqd": 1},
+  {"fieldname": "payment_entry_ref", "fieldtype": "Link", "label": "Payment Entry", "options": "Payment Entry"},
+  {"fieldname": "amount_minor", "fieldtype": "Int", "label": "Amount in Centavos", "reqd": 1},
+  {"fieldname": "payment_date", "fieldtype": "Date", "label": "Payment Date", "reqd": 1},
+  {"fieldname": "payment_mode", "fieldtype": "Data", "label": "Mode of Payment", "reqd": 1},
+  {"fieldname": "status", "fieldtype": "Select", "label": "Status", "options": "submitted\ncancelled", "default": "submitted"}
+ ],
+ "module": "Brazilian Tax and Accounting",
+ "name": "Kalkulisto Portal Payment",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC"
+}

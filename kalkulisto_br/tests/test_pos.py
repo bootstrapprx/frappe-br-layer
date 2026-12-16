@@ -6,6 +6,12 @@ class TestPdvContract(unittest.TestCase):
     def setUp(self):
         self.pos = import_module("kalkulisto_br.pos")
 
+    def test_conflict_returns_machine_readable_reason(self):
+        response = self.pos._conflict("SALE_INPUT_CHANGED").get_response()
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.get_json(), {"message": {"code": "SALE_INPUT_CHANGED"}})
+
     def test_fingerprint_uses_sorted_lines_and_binds_register_and_total(self):
         lines = [{"itemCode": "B", "quantity": 2}, {"itemCode": "A", "quantity": 1}]
         original = self.pos._sale_request("REGISTRO-1", lines, "cash", 900)[1]
