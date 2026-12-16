@@ -1,4 +1,5 @@
 # Python bytecode / cache
+# Python / bytecode
 __pycache__/
 *.py[cod]
 *$py.class
@@ -43,3 +44,27 @@ Thumbs.db
 # Logs / temp
 *.log
 tmp/
+# Caches e testes
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Empacotamento e build
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Ambientes virtuais e variáveis locais
+.venv/
+venv/
+.env
+.env.*
+
+# Editor e SO
+.DS_Store
+*.swp
+*.swo
+*~
