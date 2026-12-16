@@ -21,8 +21,10 @@ Este guia documenta a configuração, migrações e permissões necessárias em 
 - **Endpoints expostos pelo app (`kalkulisto_br/finance.py`):**
   - `POST /api/method/kalkulisto_br.finance.list_invoices`
   - `POST /api/method/kalkulisto_br.finance.get_invoice`
+  - `POST /api/method/kalkulisto_br.finance.list_customers`
   - `POST /api/method/kalkulisto_br.finance.receivables_summary`
   - `POST /api/method/kalkulisto_br.finance.record_payment`
+  - Todos retornam `meta.integrationUser` para registro explícito da conta técnica separada da autoria humana (`actorId`/`actorName`).
 
 ---
 
@@ -61,14 +63,21 @@ Configure o bloco `kalkulisto_finance` no `site_config.json` do site operacional
 
 ---
 
-## 4. Permissões mínimas da conta técnica
+## 4. Permissões mínimas da conta técnica e limitações no ERPNext
 
-- A conta configurada em `kalkulisto_finance.user` deve ser do tipo **Website User** (sem acesso ao Desk), autenticada via `token <api_key>:<api_secret>` armazenado exclusivamente no servidor (selado em AES-256-GCM em `kalkulisto.company_sites`).
-- Bloqueios aplicados por `finance.py`:
-  - Rejeita `Guest`, `Administrator` e qualquer usuário diferente de `kalkulisto_finance.user`.
-  - `Kalkulisto Portal Payment` possui `permissions: []` (não acessível via `/api/resource`).
-  - A conta técnica **não** precisa de permissão REST genérica de escrita em `Sales Invoice` ou `Payment Entry` (atribua apenas papel mínimo sem Desk Access e User Permission restringindo à `Company` da operação).
-- **Autoria humana:** o BFF envia `actorId` (UUID interno do usuário no Kalkulisto) e `actorName`. O `Payment Entry` grava `kalkulisto_portal_actor_id`, `kalkulisto_portal_actor_name`, `kalkulisto_idempotency_key` e `remarks`, enquanto o BFF grava a trilha completa em `kalkulisto.financial_operation_logs`.
+- A conta configurada em `kalkulisto_finance.user` deve ser uma conta dedicada de integração (preferencialmente sem acesso interativo ao Desk quando possível, nunca `Administrator`, `Guest` ou `System Manager`), autenticada via `token <api_key>:<api_secret>` armazenado exclusivamente no servidor (selado em AES-256-GCM por `company_id + site_id` em `kalkulisto.company_sites`).
+- **Verificação real de permissões no `get_payment_entry` (ERPNext v16.63.0):**
+  - Na geração do pagamento, `erpnext.accounts.doctype.payment_entry.payment_entry.get_payment_entry` verifica permissões de `Sales Invoice` (`read`) e `Payment Entry` (`create`) **antes** que `finance.py` defina `pe.flags.ignore_permissions = True` no momento de inserir/submeter.
+  - Portanto, o papel mínimo da conta técnica precisa conter:
+    - `Sales Invoice`: `read` (sem `write`/`submit`/`cancel`/`delete`)
+    - `Payment Entry`: `read`, `create`, `submit` (sem `cancel`/`delete` em massa)
+    - `Customer`, `Company`, `Mode of Payment`, `Account`: `read`
+    - **User Permission obrigatória:** `allow = "Company"`, `for_value = <Company da operação>`, `apply_to_all_doctypes = 1`.
+  - Bloqueios aplicados por `finance.py`:
+    - Rejeita `Guest`, `Administrator`, qualquer usuário diferente de `kalkulisto_finance.user`, `kalkulisto_finance.enabled = false` e `kalkulisto_finance.site_role = "office"`.
+    - `Kalkulisto Portal Payment` possui `permissions: []` (não acessível via `/api/resource`).
+    - **Limitação documentada do ERPNext:** `Customer` é um cadastro compartilhado no nível do site ERPNext (não possui coluna `company`). O isolamento entre empresas operacionais depende da arquitetura **1 site ERPNext por empresa operacional** combinada com os filtros obrigatórios `company = settings.company` em `Sales Invoice` e `Payment Entry`.
+- **Autoria humana:** o BFF envia `actorId` (UUID interno do usuário no Kalkulisto) e `actorName`. O `Payment Entry` grava `kalkulisto_portal_actor_id`, `kalkulisto_portal_actor_name`, `kalkulisto_idempotency_key` e `remarks`, enquanto o BFF grava a trilha completa em `kalkulisto.financial_operation_logs` (incluindo `actor_id`, `actor_name` e `integration_actor`).
 
 ---
 

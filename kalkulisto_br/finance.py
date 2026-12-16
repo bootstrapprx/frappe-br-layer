@@ -146,6 +146,7 @@ def _meta(settings):
         "source": "erpnext",
         "siteId": settings.site_id,
         "companyRef": settings.company,
+        "integrationUser": settings.user,
         "syncedAt": _synced_at(),
     }
 
@@ -153,6 +154,12 @@ def _meta(settings):
 def _attest(site_id, company_ref, actor_id, *, for_update=False):
     frappe.flags.disable_traceback = True
     settings = frappe._dict(frappe.conf.get("kalkulisto_finance") or {})
+    if settings.get("enabled") is False:
+        raise Unavailable("Integração financeira desativada neste site.")
+    if settings.get("site_role") == "office":
+        raise frappe.PermissionError(
+            "Site do escritório não pode operar endpoints financeiros operacionais."
+        )
     if (
         not settings.user
         or frappe.session.user in ("Guest", "Administrator")
@@ -473,6 +480,7 @@ def _get_serialized_invoice(settings, invoice_ref, current_date):
         },
         [
             "name",
+            "company",
             "customer",
             "customer_name",
             "posting_date",
@@ -488,6 +496,8 @@ def _get_serialized_invoice(settings, invoice_ref, current_date):
     )
     if not inv:
         raise frappe.DoesNotExistError("Fatura não encontrada para esta empresa.")
+    if inv.company != settings.company:
+        raise frappe.PermissionError("Fatura pertence a outra empresa no ERPNext.")
     items_by_inv = _load_invoice_items([inv.name])
     payments_by_inv = _load_invoice_payments(settings, [inv.name])
     return _serialize_invoice(inv, items_by_inv, payments_by_inv, current_date)
@@ -686,6 +696,7 @@ def list_invoices(
 
     fields = [
         "name",
+        "company",
         "customer",
         "customer_name",
         "posting_date",
@@ -699,6 +710,8 @@ def list_invoices(
     ]
     matched_rows = []
     for inv in _iter_sales_invoices(filters, fields, or_filters=or_filters):
+        if inv.company != settings.company:
+            raise frappe.PermissionError("Fatura de outra empresa retornada na consulta.")
         amounts = _extract_invoice_amounts(inv)
         total_minor, paid_minor, outstanding_minor = amounts
         issue_iso = str(inv.posting_date)[:10]
@@ -901,6 +914,7 @@ def receivables_summary(siteId, companyRef, actorId, fromDate=None, toDate=None,
 
     invoice_fields = [
         "name",
+        "company",
         "customer",
         "customer_name",
         "posting_date",
@@ -962,6 +976,8 @@ def receivables_summary(siteId, companyRef, actorId, fromDate=None, toDate=None,
     customer_map = {}
 
     for inv in _iter_sales_invoices(invoice_filters, invoice_fields):
+        if inv.company != settings.company:
+            raise frappe.PermissionError("Fatura de outra empresa retornada no resumo.")
         total_minor, paid_minor, outstanding_minor = _extract_invoice_amounts(inv)
         posting_iso = str(inv.posting_date)[:10]
         if clean_to and posting_iso > clean_to:
@@ -1201,10 +1217,10 @@ def record_payment(
     clean_reference = referenceNo.strip()
     clean_actor_name = actorName.strip()[:140]
     fingerprint = _digest(
-        [invoiceRef, amountMinor, parsed_date, mode_info["mode"], clean_reference]
+        [settings.site_id, settings.company, invoiceRef, amountMinor, parsed_date, mode_info["mode"], clean_reference]
     )
     record_id = _digest(
-        [settings.site_id, settings.company, invoiceRef, idempotencyKey]
+        [settings.site_id, settings.company, idempotencyKey]
     )
 
     existing = frappe.db.get_value(
@@ -1212,6 +1228,8 @@ def record_payment(
         record_id,
         [
             "name",
+            "site_id",
+            "company",
             "request_hash",
             "invoice_ref",
             "payment_entry_ref",
@@ -1224,10 +1242,17 @@ def record_payment(
         for_update=True,
     )
     if existing:
-        if existing.request_hash != fingerprint:
+        if (
+            existing.site_id != settings.site_id
+            or existing.company != settings.company
+            or existing.invoice_ref != invoiceRef
+            or existing.request_hash != fingerprint
+        ):
             raise _conflict("IDEMPOTENCY_CONFLICT")
         pe_docstatus = frappe.db.get_value(
-            "Payment Entry", existing.payment_entry_ref, "docstatus"
+            "Payment Entry",
+            {"name": existing.payment_entry_ref, "company": settings.company},
+            "docstatus",
         )
         effective_status = (
             "cancelled" if pe_docstatus == 2 else (existing.status or "submitted")
@@ -1252,6 +1277,7 @@ def record_payment(
         [
             "name",
             "company",
+            "customer",
             "docstatus",
             "currency",
             "is_return",
@@ -1285,6 +1311,12 @@ def record_payment(
         party_amount=amount_float,
         bank_account=mode_info["account"],
     )
+    if (
+        getattr(pe, "company", None) != settings.company
+        or getattr(pe, "party_type", "Customer") != "Customer"
+        or (invoice.customer and getattr(pe, "party", None) != invoice.customer)
+    ):
+        raise Unavailable("Payment Entry gerado fora do escopo da empresa ou cliente da fatura.")
     pe.company = settings.company
     pe.posting_date = parsed_date
     pe.mode_of_payment = mode_info["mode"]
@@ -1302,12 +1334,16 @@ def record_payment(
     pe.kalkulisto_portal_actor_name = clean_actor_name
     pe.kalkulisto_idempotency_key = record_id
 
-    allocated = False
-    for ref in getattr(pe, "references", None) or []:
-        if ref.reference_doctype == "Sales Invoice" and ref.reference_name == invoice.name:
-            ref.allocated_amount = amount_float
-            allocated = True
-    if not allocated:
+    target_refs = [
+        ref
+        for ref in (getattr(pe, "references", None) or [])
+        if ref.reference_doctype == "Sales Invoice" and ref.reference_name == invoice.name
+    ]
+    if len(target_refs) == 1:
+        target_refs[0].allocated_amount = amount_float
+        pe.references = target_refs
+    else:
+        pe.references = []
         pe.append(
             "references",
             {

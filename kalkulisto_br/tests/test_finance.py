@@ -832,3 +832,72 @@ class FinanceIntegrationContractTests(unittest.TestCase):
 
         customers = self.finance.list_customers(self.SITE_ID, self.COMPANY, self.ACTOR_ID)
         self.assertEqual(customers["items"][0]["customerId"], "CUST-01")
+
+    def test_site_scope_idempotency_cross_doc_and_tampered_config_fail_closed(self):
+        self.erp.add_invoice("ACC-SINV-2026-00002", total=500.0)
+        res = self.finance.record_payment(
+            siteId=self.SITE_ID,
+            companyRef=self.COMPANY,
+            actorId=self.ACTOR_ID,
+            actorName="Marina Gestora",
+            invoiceRef="ACC-SINV-2026-00001",
+            idempotencyKey="key-single-scope",
+            amountMinor=10000,
+            paymentDate="2026-12-16",
+            paymentMode="PIX",
+        )
+        self.assertEqual(res["meta"]["integrationUser"], self.erp.user)
+        self.assertNotIn("api_key", json.dumps(res))
+        self.assertNotIn("api_secret", json.dumps(res))
+
+        # Reusar a mesma idempotencyKey em outra fatura no mesmo site/empresa -> 409 IDEMPOTENCY_CONFLICT
+        with self.assertRaises(self.modules["werkzeug.exceptions"].Conflict) as ctx:
+            self.finance.record_payment(
+                siteId=self.SITE_ID,
+                companyRef=self.COMPANY,
+                actorId=self.ACTOR_ID,
+                invoiceRef="ACC-SINV-2026-00002",
+                idempotencyKey="key-single-scope",
+                amountMinor=10000,
+                paymentDate="2026-12-16",
+                paymentMode="PIX",
+            )
+        self.assertEqual(ctx.exception.get_response().get_json(), {"message": {"code": "IDEMPOTENCY_CONFLICT"}})
+        self.assertEqual(len(self.erp.payment_entries), 1)
+
+        # Customer do escritório informado como companyRef -> PermissionError
+        with self.assertRaises(self.modules["frappe"].PermissionError):
+            self.finance.list_invoices(self.SITE_ID, "CUST-01", self.ACTOR_ID)
+
+        # Payment Entry divergente retornado por get_payment_entry não é inserido nem submetido
+        orig_gpe = self.modules["erpnext.accounts.doctype.payment_entry.payment_entry"].get_payment_entry
+        def bad_gpe(dt, dn, party_amount=None, bank_account=None):
+            pe = orig_gpe(dt, dn, party_amount=party_amount, bank_account=bank_account)
+            pe.company = "Loja B Outra Ltda"
+            return pe
+        self.modules["erpnext.accounts.doctype.payment_entry.payment_entry"].get_payment_entry = bad_gpe
+        try:
+            with self.assertRaises(self.finance.Unavailable):
+                self.finance.record_payment(
+                    siteId=self.SITE_ID,
+                    companyRef=self.COMPANY,
+                    actorId=self.ACTOR_ID,
+                    invoiceRef="ACC-SINV-2026-00002",
+                    idempotencyKey="key-bad-pe-company",
+                    amountMinor=10000,
+                    paymentDate="2026-12-16",
+                    paymentMode="PIX",
+                )
+            self.assertEqual(len(self.erp.payment_entries), 1)
+        finally:
+            self.modules["erpnext.accounts.doctype.payment_entry.payment_entry"].get_payment_entry = orig_gpe
+
+        # Site desabilitado ou configurado como escritório falha fechado
+        self.erp.conf["kalkulisto_finance"]["enabled"] = False
+        with self.assertRaises(self.finance.Unavailable):
+            self.finance.list_invoices(self.SITE_ID, self.COMPANY, self.ACTOR_ID)
+        self.erp.conf["kalkulisto_finance"]["enabled"] = True
+
+        self.erp.conf["kalkulisto_finance"]["site_role"] = "office"
+        with self.assertRaises(self.modules["frappe"].PermissionError):
+            self.finance.list_invoices(self.SITE_ID, self.COMPANY, self.ACTOR_ID)
