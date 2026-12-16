@@ -70,5 +70,21 @@
   "is_custom": 0,
   "disabled": 0,
   "description": ""
+ },
+ {
+  "doctype": "Role",
+  "role_name": "Kalkulisto Office Intake",
+  "name": "Kalkulisto Office Intake",
+  "desk_access": 0,
+  "is_custom": 0,
+  "disabled": 0
+ },
+ {
+  "doctype": "Role",
+  "name": "Kalkulisto Office Bridge",
+  "role_name": "Kalkulisto Office Bridge",
+  "desk_access": 0,
+  "is_custom": 0,
+  "disabled": 0
  }
 ]

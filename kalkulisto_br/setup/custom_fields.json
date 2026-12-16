@@ -435,5 +435,59 @@
   "insert_after": "modified",
   "module": "IRPF Operations",
   "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Sales Invoice",
+  "fieldname": "kalkulisto_pilot_event",
+  "fieldtype": "Data",
+  "label": "Evento SaaS de homologação",
+  "read_only": 1,
+  "no_copy": 1,
+  "unique": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Payment Entry",
+  "fieldname": "kalkulisto_pilot_event",
+  "fieldtype": "Data",
+  "label": "Evento SaaS de homologação",
+  "read_only": 1,
+  "no_copy": 1,
+  "unique": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Payment Entry",
+  "fieldname": "kalkulisto_portal_actor_id",
+  "fieldtype": "Data",
+  "label": "Autor do Portal (ID)",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "read_only": 1,
+  "no_copy": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Payment Entry",
+  "fieldname": "kalkulisto_portal_actor_name",
+  "fieldtype": "Data",
+  "label": "Autor do Portal (Nome)",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "read_only": 1,
+  "no_copy": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Payment Entry",
+  "fieldname": "kalkulisto_idempotency_key",
+  "fieldtype": "Data",
+  "label": "Chave de Idempotência Kalkulisto",
+  "insert_after": "modified",
+  "module": "Brazilian Tax and Accounting",
+  "read_only": 1,
+  "no_copy": 1,
+  "unique": 1
  }
 ]

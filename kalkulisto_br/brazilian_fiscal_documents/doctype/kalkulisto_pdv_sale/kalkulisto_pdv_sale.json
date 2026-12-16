@@ -1,0 +1,29 @@
+{
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "site_id",
+  "company",
+  "actor_id",
+  "request_hash",
+  "register_ref",
+  "invoice_ref",
+  "total_minor",
+  "receipt"
+ ],
+ "fields": [
+  {"fieldname": "site_id", "fieldtype": "Data", "label": "Site ID", "reqd": 1},
+  {"fieldname": "company", "fieldtype": "Link", "label": "Company", "options": "Company", "reqd": 1},
+  {"fieldname": "actor_id", "fieldtype": "Data", "label": "Actor ID", "reqd": 1},
+  {"fieldname": "request_hash", "fieldtype": "Data", "label": "Request Hash", "reqd": 1},
+  {"fieldname": "register_ref", "fieldtype": "Link", "label": "POS Opening Entry", "options": "POS Opening Entry"},
+  {"fieldname": "invoice_ref", "fieldtype": "Link", "label": "Sales Invoice", "options": "Sales Invoice"},
+  {"fieldname": "total_minor", "fieldtype": "Int", "label": "Total in Centavos"},
+  {"fieldname": "receipt", "fieldtype": "Long Text", "label": "Simulated Receipt"}
+ ],
+ "module": "Brazilian Fiscal Documents",
+ "name": "Kalkulisto PDV Sale",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC"
+}
