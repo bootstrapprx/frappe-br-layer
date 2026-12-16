@@ -24,10 +24,12 @@ O app foi empacotado como um pacote único por ora, embora os módulos/domínios
 
 Versões verificadas na validação original: Frappe 16.61.0 e ERPNext 16.60.0.
 O identificador técnico do app é `kalkulisto_br`.
+No bench, o checkout fica em `apps/kalkulisto_br/` e o pacote Python fica no subdiretório `kalkulisto_br/`. O `pyproject.toml` declara essa estrutura para a instalação editável e inclui os arquivos de workspaces e dados de instalação no pacote.
 
 Com o app disponível no bench e o ERPNext instalado no site:
 
 ```bash
+bench build --app kalkulisto_br
 bench --site <site> install-app kalkulisto_br
 bench --site <site> migrate
 bench --site <site> run-tests --app kalkulisto_br
@@ -35,6 +37,8 @@ bench --site <site> run-tests --app kalkulisto_br
 
 A instalação cria papéis e campos customizados de forma idempotente quando os DocTypes-alvo existem.
 Revise `kalkulisto_br/setup/custom_fields.json` antes de aplicar as personalizações no site.
+
+A instalação e a migração também aplicam a identidade do Kalkulisto ao site, à tela de login e ao Desk, preservando as configurações de marca já personalizadas. Se o app Whitelabel estiver instalado no site, seus campos de nome e logo também recebem os valores padrão. No lançador do Frappe, a entrada Kalkulisto abre o workspace Base Brasileira.
 
 ## Evidência de validação
 

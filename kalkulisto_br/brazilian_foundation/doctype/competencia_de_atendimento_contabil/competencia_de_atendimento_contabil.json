@@ -1,0 +1,79 @@
+{
+ "doctype": "DocType",
+ "name": "Competencia de Atendimento Contabil",
+ "module": "Brazilian Foundation",
+ "engine": "InnoDB",
+ "autoname": "field:chave",
+ "title_field": "empresa",
+ "track_changes": 1,
+ "field_order": [
+  "chave",
+  "solicitacao",
+  "empresa",
+  "competencia",
+  "estado",
+  "tipo_entrega",
+  "arquivo_publicado"
+ ],
+ "fields": [
+  {
+   "fieldname": "chave",
+   "label": "Chave",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "solicitacao",
+   "label": "Serviço",
+   "fieldtype": "Link",
+   "options": "Solicitacao de Servico Contabil",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "empresa",
+   "label": "Empresa",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "competencia",
+   "label": "Competência",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "estado",
+   "label": "Situação",
+   "fieldtype": "Select",
+   "options": "Aberta\nEm andamento\nConcluída",
+   "default": "Aberta",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tipo_entrega",
+   "label": "Tipo de entrega",
+   "fieldtype": "Select",
+   "options": "Guia\nFolha\nOutro",
+   "default": "Outro"
+  },
+  {
+   "fieldname": "arquivo_publicado",
+   "label": "PDF publicado no portal",
+   "fieldtype": "Attach"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1
+  }
+ ]
+}
