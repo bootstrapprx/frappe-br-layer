@@ -83,6 +83,14 @@ class _FakeERPNext:
                 disabled=0,
             ),
         }
+        self.customers = {
+            "CUST-01": _FrappeDict(
+                name="CUST-01",
+                customer_name="Cliente Alfa Ltda",
+                tax_id="12.345.678/0001-90",
+                disabled=0,
+            ),
+        }
         self.invoices = {}
         self.invoice_items = []
         self.payment_entries = {}
@@ -259,21 +267,67 @@ class _FakeERPNext:
                     erp.portal_payments[self.name] = _FrappeDict(self)
                 return self
 
-        def _match(row, filters):
+        def _match_op(val, op, target):
+            if op == "=":
+                return val == target
+            if op == "in":
+                return val in target
+            if op == "<":
+                return str(val) < str(target) if isinstance(target, str) else val < target
+            if op == "<=":
+                return str(val) <= str(target) if isinstance(target, str) else val <= target
+            if op == ">":
+                return str(val) > str(target) if isinstance(target, str) else val > target
+            if op == ">=":
+                return str(val) >= str(target) if isinstance(target, str) else val >= target
+            if op == "like":
+                needle = str(target).strip("%").lower()
+                return needle in str(val or "").lower()
+            return False
+
+        def _match(row, filters, or_filters=None):
             if isinstance(filters, str):
-                return row.get("name") == filters
-            for key, cond in (filters or {}).items():
-                val = row.get(key)
-                if isinstance(cond, list) and len(cond) == 2 and cond[0] == "in":
-                    if val not in cond[1]:
-                        return False
-                elif val != cond:
-                    return False
+                ok = row.get("name") == filters
+            elif isinstance(filters, list):
+                ok = True
+                for clause in filters:
+                    if len(clause) == 4:
+                        _, field, op, target = clause
+                    elif len(clause) == 3:
+                        field, op, target = clause
+                    else:
+                        ok = False
+                        break
+                    if not _match_op(row.get(field), op, target):
+                        ok = False
+                        break
+            else:
+                ok = True
+                for key, cond in (filters or {}).items():
+                    val = row.get(key)
+                    if isinstance(cond, list) and len(cond) == 2 and cond[0] == "in":
+                        if val not in cond[1]:
+                            ok = False
+                            break
+                    elif val != cond:
+                        ok = False
+                        break
+            if not ok:
+                return False
+            if or_filters:
+                any_ok = False
+                for clause in or_filters:
+                    field, op, target = (clause[1], clause[2], clause[3]) if len(clause) == 4 else clause
+                    if _match_op(row.get(field), op, target):
+                        any_ok = True
+                        break
+                return any_ok
             return True
 
         def _table(doctype):
             return {
                 "Company": list(erp.companies.values()),
+                "Customer": list(erp.customers.values()),
                 "Mode of Payment": list(erp.modes.values()),
                 "Mode of Payment Account": erp.mode_accounts,
                 "Account": list(erp.accounts.values()),
@@ -310,10 +364,18 @@ class _FakeERPNext:
         frappe_mod.conf = erp.conf
         frappe_mod.db = _DB()
 
-        def get_all(doctype, filters=None, fields=None, order_by=None, page_length=None):
-            rows = [row for row in _table(doctype) if _match(row, filters)]
+        def get_all(doctype, filters=None, or_filters=None, fields=None, order_by=None, start=0, page_length=None):
+            rows = [row for row in _table(doctype) if _match(row, filters, or_filters=or_filters)]
+            if doctype == "Sales Invoice":
+                rows.sort(
+                    key=lambda r: (str(r.get("posting_date") or ""), str(r.get("creation") or ""), str(r.get("name") or "")),
+                    reverse=True,
+                )
+            start_idx = int(start or 0)
             if page_length is not None:
-                rows = rows[:page_length]
+                rows = rows[start_idx : start_idx + int(page_length)]
+            elif start_idx:
+                rows = rows[start_idx:]
             if not fields:
                 return rows
             return [_FrappeDict({k: row.get(k) for k in fields}) for row in rows]
@@ -590,3 +652,183 @@ class FinanceIntegrationContractTests(unittest.TestCase):
         self.modules["frappe"].session.user = self.erp.user
         with self.assertRaises(self.modules["frappe"].PermissionError):
             self.finance.list_invoices(self.SITE_ID, "Loja B Outra Ltda", self.ACTOR_ID)
+
+    def test_totals_cover_all_201_invoices_including_old_open_with_pagination(self):
+        self.erp.invoices.clear()
+        self.erp.invoice_items.clear()
+        # 200 faturas recentes + 1 fatura antiga de 2024 ainda em aberto = 201 títulos (R$ 201.000,00)
+        for i in range(1, 201):
+            self.erp.add_invoice(
+                f"ACC-SINV-2026-{i:05d}",
+                posting_date="2026-12-10",
+                due_date="2026-12-25",
+                total=1000.0,
+            )
+        self.erp.add_invoice(
+            "ACC-SINV-2024-00001",
+            posting_date="2024-03-10",
+            due_date="2024-04-10",
+            total=1000.0,
+        )
+
+        page1 = self.finance.list_invoices(
+            self.SITE_ID, self.COMPANY, self.ACTOR_ID, page=1, pageSize=20
+        )
+        self.assertEqual(len(page1["items"]), 20)
+        self.assertEqual(page1["pagination"]["totalItems"], 201)
+        self.assertEqual(page1["pagination"]["totalPages"], 11)
+        self.assertTrue(page1["pagination"]["hasNextPage"])
+        self.assertFalse(page1["pagination"]["hasPreviousPage"])
+        self.assertEqual(page1["summary"]["totalBilledMinor"], 20_100_000)
+        self.assertEqual(page1["summary"]["totalOutstandingMinor"], 20_100_000)
+        self.assertEqual(page1["summary"]["openInvoices"], 201)
+        self.assertEqual(page1["summary"]["overdueInvoices"], 1)
+        self.assertEqual(page1["summary"]["totalOverdueMinor"], 100_000)
+
+        page11 = self.finance.list_invoices(
+            self.SITE_ID, self.COMPANY, self.ACTOR_ID, page=11, pageSize=20
+        )
+        self.assertEqual(len(page11["items"]), 1)
+        self.assertEqual(page11["items"][0]["id"], "ACC-SINV-2024-00001")
+        self.assertEqual(page11["summary"]["totalOutstandingMinor"], 20_100_000)
+
+        # Filtro por período de emissão não descarta título antigo ainda em aberto na carteira
+        summary = self.finance.receivables_summary(
+            self.SITE_ID,
+            self.COMPANY,
+            self.ACTOR_ID,
+            fromDate="2026-12-01",
+            toDate="2026-12-16",
+        )
+        self.assertEqual(summary["kpis"]["billedMinor"], 20_000_000)
+        self.assertEqual(summary["kpis"]["outstandingMinor"], 20_100_000)
+        self.assertEqual(summary["kpis"]["openInvoices"], 201)
+        self.assertEqual(summary["kpis"]["overdueMinor"], 100_000)
+
+    def test_large_monetary_values_and_transaction_vs_aggregate_limits(self):
+        self.erp.invoices.clear()
+        self.erp.invoice_items.clear()
+        self.erp.add_invoice("ACC-SINV-BIG-1", total=5_000_000.00)
+        self.erp.add_invoice("ACC-SINV-BIG-2", total=5_000_000.00)
+
+        listed = self.finance.list_invoices(self.SITE_ID, self.COMPANY, self.ACTOR_ID)
+        self.assertEqual(listed["summary"]["totalBilledMinor"], 1_000_000_000)
+        self.assertEqual(listed["summary"]["totalOutstandingMinor"], 1_000_000_000)
+
+        summary = self.finance.receivables_summary(self.SITE_ID, self.COMPANY, self.ACTOR_ID)
+        self.assertEqual(summary["kpis"]["billedMinor"], 1_000_000_000)
+        self.assertEqual(summary["kpis"]["outstandingMinor"], 1_000_000_000)
+
+        # Limite de transação: R$ 999.999.999,99 válido; acima rejeitado explicitamente
+        self.erp.add_invoice("ACC-SINV-MAX-1", total=Decimal("999999999.99"))
+        summary_max = self.finance.receivables_summary(self.SITE_ID, self.COMPANY, self.ACTOR_ID)
+        self.assertEqual(summary_max["kpis"]["billedMinor"], 100_999_999_999)
+
+        with self.assertRaises(self.finance.BadRequest):
+            self.finance.record_payment(
+                siteId=self.SITE_ID,
+                companyRef=self.COMPANY,
+                actorId=self.ACTOR_ID,
+                invoiceRef="ACC-SINV-MAX-1",
+                idempotencyKey="key-over-tx-limit",
+                amountMinor=100_000_000_000,
+                paymentDate="2026-12-16",
+                paymentMode="PIX",
+            )
+
+        self.erp.add_invoice("ACC-SINV-OVER-TX", total=Decimal("1000000000.00"))
+        with self.assertRaises(self.finance.Unavailable):
+            self.finance.list_invoices(self.SITE_ID, self.COMPANY, self.ACTOR_ID)
+
+    def test_fractional_quantity_and_partially_paid_overdue_invoice(self):
+        self.erp.invoices.clear()
+        self.erp.invoice_items.clear()
+        self.erp.add_invoice(
+            "ACC-SINV-FRAC-001",
+            posting_date="2026-12-01",
+            due_date="2026-12-05",
+            total=173.45,
+            items=[
+                {
+                    "item_code": "HORA-CONS",
+                    "item_name": "Consultoria por hora",
+                    "description": "Consultoria por hora",
+                    "uom": "Hora",
+                    "qty": 1.5,
+                    "rate": 100.0,
+                    "amount": 150.0,
+                },
+                {
+                    "item_code": "KM-ROD",
+                    "item_name": "Deslocamento",
+                    "description": "Deslocamento",
+                    "uom": "Km",
+                    "qty": 2.345,
+                    "rate": 10.0,
+                    "amount": 23.45,
+                },
+            ],
+        )
+        self.finance.record_payment(
+            siteId=self.SITE_ID,
+            companyRef=self.COMPANY,
+            actorId=self.ACTOR_ID,
+            actorName="Marina Gestora",
+            invoiceRef="ACC-SINV-FRAC-001",
+            idempotencyKey="key-frac-50",
+            amountMinor=5000,
+            paymentDate="2026-12-16",
+            paymentMode="PIX",
+        )
+
+        detail = self.finance.get_invoice(
+            self.SITE_ID, self.COMPANY, self.ACTOR_ID, "ACC-SINV-FRAC-001"
+        )
+        inv = detail["invoice"]
+        self.assertEqual(inv["lines"][0]["quantity"], 1.5)
+        self.assertEqual(inv["lines"][0]["quantityDecimal"], "1.5")
+        self.assertEqual(inv["lines"][0]["subtotalMinor"], 15000)
+        self.assertEqual(inv["lines"][1]["quantityDecimal"], "2.345")
+        self.assertEqual(inv["lines"][1]["subtotalMinor"], 2345)
+        self.assertEqual(inv["paymentStatus"], "partially_paid")
+        self.assertEqual(inv["dueStatus"], "overdue")
+        self.assertTrue(inv["isOverdue"])
+        self.assertEqual(inv["daysOverdue"], 11)
+        self.assertEqual(inv["outstandingMinor"], 12345)
+
+        for kwargs in (
+            {"status": "overdue"},
+            {"overdueOnly": True},
+            {"paymentStatus": "partially_paid", "overdueOnly": True},
+        ):
+            filtered = self.finance.list_invoices(
+                self.SITE_ID, self.COMPANY, self.ACTOR_ID, **kwargs
+            )
+            self.assertEqual(len(filtered["items"]), 1)
+            self.assertEqual(filtered["summary"]["overdueInvoices"], 1)
+            self.assertEqual(filtered["summary"]["partiallyPaidInvoices"], 1)
+            self.assertEqual(filtered["summary"]["partiallyPaidOverdueInvoices"], 1)
+            self.assertEqual(filtered["summary"]["totalOverdueMinor"], 12345)
+
+    def test_indicator_consistency_unavailable_expenses_and_customer_verification(self):
+        self.erp.submit_desk_payment(invoice_name="ACC-SINV-2026-00001", amount=400.0)
+        summary = self.finance.receivables_summary(
+            self.SITE_ID,
+            self.COMPANY,
+            self.ACTOR_ID,
+            customerRefs=["CUST-01", "CUST-INEXISTENTE"],
+        )
+        self.assertEqual(summary["kpis"]["billedMinor"], 100000)
+        self.assertEqual(summary["kpis"]["revenueMinor"], 100000)
+        self.assertEqual(summary["kpis"]["receivedMinor"], 40000)
+        self.assertEqual(summary["kpis"]["outstandingMinor"], 60000)
+        self.assertEqual(summary["kpis"]["receivablesMinor"], 60000)
+        self.assertIsNone(summary["kpis"]["expensesMinor"])
+        self.assertEqual(summary["kpis"]["expensesStatus"], "unavailable")
+        self.assertIsNone(summary["kpis"]["netResultMinor"])
+        self.assertEqual(summary["kpis"]["netResultStatus"], "unavailable")
+        self.assertTrue(all(pt["expensesMinor"] is None for pt in summary["monthlySeries"]))
+        self.assertEqual(summary["verifiedCustomerRefs"], ["CUST-01"])
+
+        customers = self.finance.list_customers(self.SITE_ID, self.COMPANY, self.ACTOR_ID)
+        self.assertEqual(customers["items"][0]["customerId"], "CUST-01")
