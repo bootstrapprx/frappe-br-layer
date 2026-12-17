@@ -477,6 +477,88 @@ class FinanceIntegrationContractTests(unittest.TestCase):
         sys.modules.pop("kalkulisto_br.finance", None)
         self.patcher.stop()
 
+    def test_trial_balance_uses_exact_scoped_ledger_and_opening_cents(self):
+        self.erp.conf["kalkulisto_finance"]["trial_balance_enabled"] = True
+        rows = [
+            _FrappeDict(account_ref="A-Cash", account_label="Caixa", period_count=1, unsupported=0,
+                        opening_debit=Decimal("3.00"), opening_credit=Decimal("2.95"),
+                        period_debit=Decimal("300.00"), period_credit=Decimal("0.00")),
+            _FrappeDict(account_ref="A-Debtors", account_label="Clientes", period_count=2, unsupported=0,
+                        opening_debit=Decimal("0.00"), opening_credit=Decimal("0.00"),
+                        period_debit=Decimal("1250.00"), period_credit=Decimal("300.00")),
+            _FrappeDict(account_ref="A-Sales", account_label="Vendas", period_count=1, unsupported=0,
+                        opening_debit=Decimal("0.00"), opening_credit=Decimal("0.05"),
+                        period_debit=Decimal("0.00"), period_credit=Decimal("1250.00")),
+        ]
+        with patch.object(self.finance.frappe.db, "sql", return_value=rows, create=True) as select:
+            result = self.finance.period_trial_balance(self.SITE_ID, self.COMPANY, self.ACTOR_ID, "2026-12")
+            query, args = select.call_args.args
+        self.assertTrue(query.strip().startswith("SELECT"))
+        for predicate in ("gl.company = %(company)s", "acc.company = gl.company",
+                          "gl.docstatus = 1", "gl.is_cancelled = 0",
+                          "gl.posting_date <= %(observed_until)s", "gl.finance_book",
+                          "ROUND(gl.debit, 2)", "gl.account_currency"):
+            self.assertIn(predicate, query)
+        self.assertEqual(args["company"], self.COMPANY)
+        self.assertEqual(args["currency"], "BRL")
+        self.assertEqual(args["observed_until"], "2026-12-16")
+        self.assertEqual(
+            {field: result[field] for field in ("fromDate", "toDate", "asOfDate", "ledgerRowCount", "periodComplete")},
+            {"fromDate": "2026-12-01", "toDate": "2026-12-31", "asOfDate": "2026-12-16",
+             "ledgerRowCount": 4, "periodComplete": False},
+        )
+        self.assertEqual(result["meta"]["companyRef"], self.COMPANY)
+        self.assertEqual(result["meta"]["siteId"], self.SITE_ID)
+        self.assertEqual(result["currency"], "BRL")
+        self.assertEqual(result["accounts"][0]["openingCreditMinor"], 295)
+        self.assertEqual(sum(row["periodDebitMinor"] for row in result["accounts"]), 155000)
+        self.assertEqual(sum(row["periodCreditMinor"] for row in result["accounts"]), 155000)
+
+    def test_trial_balance_defaults_to_denial_and_respects_original_attestation(self):
+        with patch.object(self.finance.frappe.db, "sql", create=True) as select:
+            with self.assertRaises(self.finance.Unavailable):
+                self.finance.period_trial_balance(self.SITE_ID, self.COMPANY, self.ACTOR_ID, "2026-12")
+            self.erp.conf["kalkulisto_finance"]["trial_balance_enabled"] = True
+            with self.assertRaises(_PermissionError):
+                self.finance.period_trial_balance(self.SITE_ID, "Loja B Outra Ltda", self.ACTOR_ID, "2026-12")
+            with self.assertRaises(_PermissionError):
+                self.finance.period_trial_balance("wrong-site", self.COMPANY, self.ACTOR_ID, "2026-12")
+            self.finance.frappe.session.user = "Guest"
+            with self.assertRaises(_PermissionError):
+                self.finance.period_trial_balance(self.SITE_ID, self.COMPANY, self.ACTOR_ID, "2026-12")
+            select.assert_not_called()
+
+    def test_trial_balance_distinguishes_empty_partial_prior_and_unavailable(self):
+        self.erp.conf["kalkulisto_finance"]["trial_balance_enabled"] = True
+        with patch.object(self.finance.frappe.db, "sql", return_value=[], create=True) as select:
+            empty = self.finance.period_trial_balance(self.SITE_ID, self.COMPANY, self.ACTOR_ID, "2024-02")
+            self.assertEqual(empty["toDate"], "2024-02-29")
+            self.assertEqual(empty["ledgerRowCount"], 0)
+            self.assertEqual(empty["accounts"], [])
+            self.assertTrue(empty["periodComplete"])
+            future = self.finance.period_trial_balance(self.SITE_ID, self.COMPANY, self.ACTOR_ID, "2027-01")
+            self.assertFalse(future["periodComplete"])
+            self.assertEqual(future["accounts"], [])
+            self.assertEqual(select.call_args.args[1]["observed_until"], "2026-12-16")
+            with self.assertRaises(self.finance.BadRequest):
+                self.finance.period_trial_balance(self.SITE_ID, self.COMPANY, self.ACTOR_ID, "2026-13")
+            select.return_value = [_FrappeDict(unsupported=1)]
+            with self.assertRaisesRegex(self.finance.Unavailable, "fora da cobertura"):
+                self.finance.period_trial_balance(self.SITE_ID, self.COMPANY, self.ACTOR_ID, "2026-12")
+
+    def test_trial_balance_refuses_subcent_and_unsafe_aggregates(self):
+        self.erp.conf["kalkulisto_finance"]["trial_balance_enabled"] = True
+        row = _FrappeDict(account_ref="A-Cash", account_label="Caixa", period_count=1, unsupported=0,
+                          opening_debit="0.01", opening_credit="0.001", period_debit="0.00", period_credit="0.00")
+        with patch.object(self.finance.frappe.db, "sql", return_value=[row], create=True) as select:
+            with self.assertRaisesRegex(self.finance.Unavailable, "precisão segura"):
+                self.finance.period_trial_balance(self.SITE_ID, self.COMPANY, self.ACTOR_ID, "2026-12")
+            row.opening_credit = "0.01"
+            row.period_debit = str(Decimal(self.finance.MAX_AGGREGATE_MINOR) / 100)
+            select.return_value = [row, row]
+            with self.assertRaisesRegex(self.finance.Unavailable, "limite seguro"):
+                self.finance.period_trial_balance(self.SITE_ID, self.COMPANY, self.ACTOR_ID, "2026-12")
+
     def test_full_lifecycle_portal_idempotency_desk_payment_and_cancellation(self):
         # Cenário 1: Fatura a prazo de R$ 1.000 no ERPNext -> mesma fatura e saldo 100000
         listed = self.finance.list_invoices(self.SITE_ID, self.COMPANY, self.ACTOR_ID)

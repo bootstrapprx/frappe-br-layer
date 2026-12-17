@@ -1,5 +1,6 @@
 """Server-to-server financial endpoints (Sales Invoice & Payment Entry) for a single Company on this Frappe site."""
 
+from calendar import monthrange
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 import hashlib
@@ -18,6 +19,7 @@ MAX_AGGREGATE_MINOR = 900_000_000_000_000  # R$ 9 trilhões para totais agregado
 FETCH_BATCH_SIZE = 500
 DEFAULT_PAGE_SIZE = 20
 MAX_PAGE_SIZE = 100
+MAX_TRIAL_BALANCE_ACCOUNTS = 1000
 
 MONTH_NAMES_PT = (
     "Jan",
@@ -882,6 +884,107 @@ def list_customers(siteId, companyRef, actorId, query="", customerRef=None, limi
     return {
         "items": items[:limit],
         "meta": _meta(settings),
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def period_trial_balance(siteId, companyRef, actorId, period):
+    """Read base-BRL posted GL movements only; never closes or locks a period."""
+    settings = _attest(siteId, companyRef, actorId)
+    if settings.get("trial_balance_enabled") is not True:
+        raise Unavailable("Prévia de balancete não habilitada neste site.")
+    if not isinstance(period, str) or not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", period):
+        raise BadRequest("Informe a competência no formato AAAA-MM.")
+    year, month = map(int, period.split("-"))
+    if year < 1900 or year > 9998:
+        raise BadRequest("Competência fora do intervalo suportado.")
+    first = date(year, month, 1)
+    last = date(year, month, monthrange(year, month)[1])
+    current = getdate(today())
+    if not isinstance(current, date):
+        raise Unavailable("Não foi possível confirmar a data de referência.")
+    finance_book = frappe.db.get_value("Company", settings.company, "default_finance_book") or ""
+
+    # One consistent GL aggregation. The account join can never pull another
+    # company's name; incompatible rows are counted and rejected, not omitted.
+    # Keep decimal aggregation in SQL and transport it as text because Frappe's
+    # MariaDB driver normally converts returned DECIMAL columns into floats.
+    rows = frappe.db.sql(
+        """
+        SELECT gl.account AS account_ref,
+               MAX(acc.account_name) AS account_label,
+               COUNT(CASE WHEN gl.posting_date >= %(first)s THEN 1 END) AS period_count,
+               MAX(CASE WHEN acc.name IS NULL
+                          OR COALESCE(gl.account_currency, '') <> %(currency)s
+                          OR COALESCE(acc.account_currency, '') <> %(currency)s
+                          OR (COALESCE(gl.finance_book, '') NOT IN ('', %(finance_book)s))
+                          OR gl.debit IS NULL OR gl.credit IS NULL
+                          OR gl.debit < 0 OR gl.credit < 0
+                          OR gl.debit <> ROUND(gl.debit, 2)
+                          OR gl.credit <> ROUND(gl.credit, 2)
+                        THEN 1 ELSE 0 END) AS unsupported,
+               CAST(CAST(SUM(CASE WHEN gl.posting_date < %(first)s THEN gl.debit ELSE 0 END) AS DECIMAL(30,2)) AS CHAR) AS opening_debit,
+               CAST(CAST(SUM(CASE WHEN gl.posting_date < %(first)s THEN gl.credit ELSE 0 END) AS DECIMAL(30,2)) AS CHAR) AS opening_credit,
+               CAST(CAST(SUM(CASE WHEN gl.posting_date >= %(first)s THEN gl.debit ELSE 0 END) AS DECIMAL(30,2)) AS CHAR) AS period_debit,
+               CAST(CAST(SUM(CASE WHEN gl.posting_date >= %(first)s THEN gl.credit ELSE 0 END) AS DECIMAL(30,2)) AS CHAR) AS period_credit
+          FROM `tabGL Entry` gl
+          LEFT JOIN `tabAccount` acc ON acc.name = gl.account AND acc.company = gl.company
+         WHERE gl.company = %(company)s
+           AND gl.docstatus = 1
+           AND gl.is_cancelled = 0
+           AND gl.posting_date <= %(observed_until)s
+           AND %(first)s <= %(current)s
+         GROUP BY gl.account
+         ORDER BY gl.account
+         LIMIT %(limit)s
+        """,
+        {
+            "company": settings.company,
+            "currency": CURRENCY,
+            "finance_book": finance_book,
+            "first": first.isoformat(),
+            "observed_until": min(last, current).isoformat(),
+            "current": current.isoformat(),
+            "limit": MAX_TRIAL_BALANCE_ACCOUNTS + 1,
+        },
+        as_dict=True,
+    )
+    if len(rows) > MAX_TRIAL_BALANCE_ACCOUNTS:
+        raise Unavailable("O número de contas excede o limite da prévia.")
+    movement_fields = {
+        "openingDebitMinor": "opening_debit",
+        "openingCreditMinor": "opening_credit",
+        "periodDebitMinor": "period_debit",
+        "periodCreditMinor": "period_credit",
+    }
+    totals = dict.fromkeys(movement_fields, 0)
+    accounts = []
+    period_count = 0
+    for row in rows:
+        if row.unsupported:
+            raise Unavailable("O razão contém dados fora da cobertura BRL do livro padrão.")
+        if not _identifier(row.account_ref) or not _identifier(row.account_label):
+            raise Unavailable("O razão contém referência contábil inválida.")
+        account = {"accountRef": row.account_ref, "label": row.account_label}
+        for key, field in movement_fields.items():
+            amount = _minor(row[field], allow_zero=True, max_minor=MAX_AGGREGATE_MINOR)
+            if amount is None:
+                raise Unavailable("O razão contém valor fora da precisão segura de centavos.")
+            account[key] = amount
+            totals[key] = _checked_aggregate(totals[key] + amount)
+        period_count = _checked_aggregate(period_count + row.period_count)
+        accounts.append(account)
+
+    return {
+        "meta": _meta(settings),
+        "currency": CURRENCY,
+        "period": period,
+        "fromDate": first.isoformat(),
+        "toDate": last.isoformat(),
+        "asOfDate": current.isoformat(),
+        "ledgerRowCount": period_count,
+        "periodComplete": current > last,
+        "accounts": accounts,
     }
 
 
