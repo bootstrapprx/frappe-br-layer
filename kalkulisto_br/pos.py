@@ -13,19 +13,13 @@ from frappe.utils import getdate, today
 from werkzeug.exceptions import Conflict
 from werkzeug.wrappers import Response
 
+from kalkulisto_br.integration import BadRequest, Unavailable, attest_pos_site
+
 SALE = "Kalkulisto PDV Sale"
 CURRENCY = "BRL"
 MAX_TOTAL = 2_000_000_000
 MAX_LINES = 100
 MAX_CATALOG_ITEMS = 100
-
-
-class BadRequest(frappe.ValidationError):
-    http_status_code = 400
-
-
-class Unavailable(frappe.ValidationError):
-    http_status_code = 503
 
 
 def _conflict(code):
@@ -48,25 +42,12 @@ def _identifier(value, maximum=140):
 
 
 def _attest(site_id, company_ref, actor_id, *, for_update=False):
-    frappe.flags.disable_traceback = True
-    settings = frappe._dict(frappe.conf.get("kalkulisto_pdv") or {})
-    if (
-        not settings.user
-        or frappe.session.user in ("Guest", "Administrator")
-        or frappe.session.user != settings.user
-    ):
-        raise frappe.PermissionError("Conta de integração do PDV inválida.")
-    if not all(_identifier(value) for value in (site_id, company_ref, actor_id)):
-        raise BadRequest("Identificação do PDV inválida.")
-    if (
-        settings.site_name != frappe.local.site
-        or settings.site_id != site_id
-        or settings.company != company_ref
-        or frappe.db.get_value("Company", company_ref, "name", for_update=for_update)
-        != company_ref
-    ):
-        raise frappe.PermissionError("Site ou empresa do PDV inválidos.")
-    return settings
+    return attest_pos_site(
+        site_id,
+        company_ref,
+        actor_id,
+        for_update=for_update,
+    )
 
 
 def _profile(settings):

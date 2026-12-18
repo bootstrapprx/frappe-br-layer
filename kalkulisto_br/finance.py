@@ -12,6 +12,8 @@ from frappe.utils import getdate, today
 from werkzeug.exceptions import Conflict
 from werkzeug.wrappers import Response
 
+from kalkulisto_br.integration import BadRequest, Unavailable, attest_operational_site
+
 PAYMENT_RECORD = "Kalkulisto Portal Payment"
 CURRENCY = "BRL"
 MAX_TRANSACTION_MINOR = 99_999_999_999  # R$ 999.999.999,99 por operação/documento/linha
@@ -42,14 +44,6 @@ VALID_STATUS_FILTERS = frozenset(
 VALID_PAYMENT_STATUS_FILTERS = frozenset(
     {"unpaid", "partially_paid", "paid", "cancelled"}
 )
-
-
-class BadRequest(frappe.ValidationError):
-    http_status_code = 400
-
-
-class Unavailable(frappe.ValidationError):
-    http_status_code = 503
 
 
 def _conflict(code):
@@ -155,33 +149,12 @@ def _meta(settings):
 
 
 def _attest(site_id, company_ref, actor_id, *, for_update=False):
-    frappe.flags.disable_traceback = True
-    settings = frappe._dict(frappe.conf.get("kalkulisto_finance") or {})
-    if settings.get("enabled") is False:
-        raise Unavailable("Integração financeira desativada neste site.")
-    if settings.get("site_role") == "office":
-        raise frappe.PermissionError(
-            "Site do escritório não pode operar endpoints financeiros operacionais."
-        )
-    if (
-        not settings.user
-        or frappe.session.user in ("Guest", "Administrator")
-        or frappe.session.user != settings.user
-    ):
-        raise frappe.PermissionError("Conta de integração financeira inválida.")
-    if not all(_identifier(value) for value in (site_id, company_ref, actor_id)):
-        raise BadRequest("Identificação financeira inválida.")
-    if (
-        settings.site_name != frappe.local.site
-        or settings.site_id != site_id
-        or settings.company != company_ref
-        or frappe.db.get_value("Company", company_ref, "name", for_update=for_update)
-        != company_ref
-    ):
-        raise frappe.PermissionError("Site ou empresa financeiros inválidos.")
-    if frappe.db.get_value("Company", company_ref, "default_currency") != CURRENCY:
-        raise Unavailable("A moeda padrão da empresa no ERPNext deve ser BRL.")
-    return settings
+    return attest_operational_site(
+        site_id,
+        company_ref,
+        actor_id,
+        for_update=for_update,
+    )
 
 
 def _allowed_payment_modes(settings):
