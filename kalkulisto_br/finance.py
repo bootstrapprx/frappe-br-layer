@@ -20,6 +20,7 @@ FETCH_BATCH_SIZE = 500
 DEFAULT_PAGE_SIZE = 20
 MAX_PAGE_SIZE = 100
 MAX_TRIAL_BALANCE_ACCOUNTS = 1000
+MAX_CHART_ACCOUNTS = 5000
 
 MONTH_NAMES_PT = (
     "Jan",
@@ -565,7 +566,7 @@ def _indicator_definitions(period):
         "received": {
             "label": "Total recebido",
             "source": "erpnext:Sales Invoice (grand_total - outstanding_amount)",
-            "formula": "Valor baixado das faturas submetidas no ERPNext",
+            "formula": "Valor baixado das faturas confirmadas",
             "periodScope": f"Faturas emitidas {period_desc}",
         },
         "outstanding": {
@@ -588,7 +589,7 @@ def _indicator_definitions(period):
         },
         "netResult": {
             "label": "Resultado do período",
-            "source": "Indisponível (depende de fonte oficial de despesas no ERPNext)",
+            "source": "Indisponível até a consulta de despesas",
             "formula": "Não calculado como faturamento menos zero nem como valor recebido",
             "periodScope": "Indisponível",
         },
@@ -885,6 +886,38 @@ def list_customers(siteId, companyRef, actorId, query="", customerRef=None, limi
         "items": items[:limit],
         "meta": _meta(settings),
     }
+
+
+@frappe.whitelist(methods=["POST"])
+def list_accounts(siteId, companyRef, actorId):
+    """Read the full company tree, independently of postings or closing privileges."""
+    settings = _attest(siteId, companyRef, actorId)
+    rows = frappe.get_all(
+        "Account",
+        filters={"company": settings.company},
+        fields=[
+            "name", "account_number", "account_name", "parent_account",
+            "root_type", "is_group", "disabled",
+        ],
+        order_by="lft asc",
+        page_length=MAX_CHART_ACCOUNTS + 1,
+    )
+    if len(rows) > MAX_CHART_ACCOUNTS:
+        raise Unavailable("O plano de contas excede o limite de consulta.")
+    items = []
+    for row in rows:
+        if row.root_type not in ("Asset", "Liability", "Equity", "Income", "Expense"):
+            raise Unavailable("Há uma conta sem natureza contábil válida.")
+        items.append({
+            "id": row.name,
+            "code": row.account_number or "",
+            "name": row.account_name,
+            "parentId": row.parent_account or None,
+            "accountType": row.root_type.lower(),
+            "isGroup": bool(row.is_group),
+            "active": not row.disabled,
+        })
+    return {"items": items, "meta": _meta(settings)}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1244,10 +1277,10 @@ def receivables_summary(siteId, companyRef, actorId, fromDate=None, toDate=None,
             "overdueMinor": total_overdue,
             "expensesMinor": None,
             "expensesStatus": "unavailable",
-            "expensesUnavailableReason": "Despesas oficiais ainda não possuem consulta integrada no ERPNext.",
+            "expensesUnavailableReason": "A consulta de despesas ainda não está disponível.",
             "netResultMinor": None,
             "netResultStatus": "unavailable",
-            "netResultUnavailableReason": "Resultado do período indisponível até haver fonte oficial de despesas no ERPNext.",
+            "netResultUnavailableReason": "O cálculo depende dos dados de despesas.",
             "activeCustomers": len(customer_balances),
             "openInvoices": open_invoices,
             "overdueInvoices": overdue_invoices,

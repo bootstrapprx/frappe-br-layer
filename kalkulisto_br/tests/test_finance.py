@@ -477,6 +477,31 @@ class FinanceIntegrationContractTests(unittest.TestCase):
         sys.modules.pop("kalkulisto_br.finance", None)
         self.patcher.stop()
 
+    def test_chart_includes_groups_inactive_and_unnumbered_accounts_only_for_company(self):
+        self.erp.accounts = {
+            "root": _FrappeDict(name="Ativo - A", company=self.COMPANY, account_name="Ativo",
+                                root_type="Asset", is_group=1, disabled=0),
+            "cash": _FrappeDict(name="1.01 - Caixa - A", company=self.COMPANY, account_name="Caixa",
+                                parent_account="Ativo - A", root_type="Asset", account_number="1.01",
+                                is_group=0, disabled=1),
+            "foreign": _FrappeDict(name="Banco - B", company="Loja B Outra Ltda", root_type="Asset"),
+        }
+        result = self.finance.list_accounts(self.SITE_ID, self.COMPANY, self.ACTOR_ID)
+        self.assertEqual(result["meta"]["companyRef"], self.COMPANY)
+        self.assertEqual(result["items"], [
+            {"id": "Ativo - A", "code": "", "name": "Ativo", "parentId": None,
+             "accountType": "asset", "isGroup": True, "active": True},
+            {"id": "1.01 - Caixa - A", "code": "1.01", "name": "Caixa", "parentId": "Ativo - A",
+             "accountType": "asset", "isGroup": False, "active": False},
+        ])
+        with patch.object(self.finance, "MAX_CHART_ACCOUNTS", 1), self.assertRaises(self.finance.Unavailable):
+            self.finance.list_accounts(self.SITE_ID, self.COMPANY, self.ACTOR_ID)
+        with self.assertRaises(self.finance.frappe.PermissionError):
+            self.finance.list_accounts(self.SITE_ID, "Loja B Outra Ltda", self.ACTOR_ID)
+        self.finance.frappe.session.user = "Guest"
+        with self.assertRaises(self.finance.frappe.PermissionError):
+            self.finance.list_accounts(self.SITE_ID, self.COMPANY, self.ACTOR_ID)
+
     def test_trial_balance_uses_exact_scoped_ledger_and_opening_cents(self):
         self.erp.conf["kalkulisto_finance"]["trial_balance_enabled"] = True
         rows = [

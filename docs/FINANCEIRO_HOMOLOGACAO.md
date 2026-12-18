@@ -22,11 +22,16 @@ Este guia documenta a configuração, migrações e permissões necessárias em 
   - `POST /api/method/kalkulisto_br.finance.list_invoices`
   - `POST /api/method/kalkulisto_br.finance.get_invoice`
   - `POST /api/method/kalkulisto_br.finance.list_customers`
+  - `POST /api/method/kalkulisto_br.finance.list_accounts`
   - `POST /api/method/kalkulisto_br.finance.receivables_summary`
   - `POST /api/method/kalkulisto_br.finance.record_payment`
   - Todos retornam `meta.integrationUser` para registro explícito da conta técnica separada da autoria humana (`actorId`/`actorName`).
 
 ---
+
+### Leitura do plano de contas
+
+`list_accounts` usa a mesma identificação de empresa, site e ator das faturas. Retorna a árvore de `Account` ordenada por `lft`, com grupos, contas analíticas, contas inativas e contas sem movimento. A referência é o nome do documento, pois o número contábil pode estar em branco. Acima de 5.000 registros, a consulta falha explicitamente para evitar um plano parcial. A leitura não consulta partidas nem concede acesso à prévia de fechamento.
 
 ## 2. Separação entre `Customer` do escritório e `Company` operacional
 
