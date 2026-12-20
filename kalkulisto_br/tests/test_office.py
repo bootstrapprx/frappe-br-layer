@@ -49,3 +49,127 @@ class OfficeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replay_event("production", "invoice", document.customer, 11900)
         frappe.get_doc.assert_not_called()
+
+    def test_office_portal_identity_and_request_isolation(self):
+        import sys
+        from types import ModuleType, SimpleNamespace
+        from unittest.mock import Mock
+
+        class _Dict(dict):
+            def __getattr__(self, key):
+                return self.get(key)
+
+        class _PermError(Exception):
+            pass
+
+        class _ValidationError(Exception):
+            pass
+
+        class _NotFound(Exception):
+            pass
+
+        office_conf = {
+            "office_id": "30000000-0000-4000-8000-000000000a01",
+            "site_id": "20000000-0000-4000-8000-000000000a01",
+            "site_name": "ac.local",
+            "site_role": "office",
+            "bridge_user": "bridge@ac.local",
+            "intake_user": "intake@ac.local",
+            "enabled": True,
+        }
+        roles = ["Kalkulisto Office Bridge"]
+        frappe_mod = ModuleType("frappe")
+        frappe_mod._dict = _Dict
+        frappe_mod.PermissionError = _PermError
+        frappe_mod.ValidationError = _ValidationError
+        frappe_mod.DoesNotExistError = _NotFound
+        frappe_mod.whitelist = lambda methods=None: (lambda fn: fn)
+        frappe_mod.local = SimpleNamespace(site="ac.local")
+        frappe_mod.session = SimpleNamespace(user="bridge@ac.local")
+        frappe_mod.conf = {"kalkulisto_site_role": "office", "kalkulisto_office": office_conf}
+        frappe_mod.get_roles = lambda: list(roles)
+        frappe_mod.throw = lambda msg: (_ for _ in ()).throw(_ValidationError(msg))
+
+        db = Mock()
+        db.get_value.side_effect = lambda dt, filters, field=None: (
+            filters.get("name")
+            if dt == "Solicitacao de Servico Contabil" and filters.get("estado") == "Aceita"
+            else ("FILE-1" if dt == "File" else None)
+        )
+        db.exists.side_effect = lambda dt, filters: (
+            dt == "Competencia de Atendimento Contabil"
+            and filters.get("solicitacao") == "REQ-BOOK"
+            and filters.get("name") == "COMP-BOOK-2026-12"
+        )
+        frappe_mod.db = db
+        comp_payroll = SimpleNamespace(
+            name="COMP-PAY-2026-12",
+            competencia="2026-12",
+            estado="Concluída",
+            arquivo_publicado="/private/files/folha.pdf",
+            tipo_entrega="Folha",
+        )
+        frappe_mod.get_all = lambda *a, **kw: [comp_payroll]
+        frappe_mod.get_doc = Mock()
+
+        utils_mod = ModuleType("frappe.utils")
+        fm_mod = ModuleType("frappe.utils.file_manager")
+        fm_mod.save_file = Mock()
+
+        sys.modules.pop("kalkulisto_br.office_portal", None)
+        with patch.dict(sys.modules, {
+            "frappe": frappe_mod,
+            "frappe.utils": utils_mod,
+            "frappe.utils.file_manager": fm_mod,
+        }):
+            from kalkulisto_br import office_portal
+
+            ident = office_portal.identity(
+                office_conf["office_id"], office_conf["site_id"], "commercial"
+            )
+            self.assertEqual(ident["siteRole"], "office")
+            self.assertEqual(ident["capabilities"], {"officePortal": True})
+
+            # Divergência de office_id / site_id / usuário é recusada
+            with self.assertRaises(_PermError):
+                office_portal.identity("wrong-office", office_conf["site_id"], "commercial")
+            with self.assertRaises(_PermError):
+                office_portal.identity(office_conf["office_id"], "wrong-site", "commercial")
+            frappe_mod.session.user = "intruso@ac.local"
+            with self.assertRaises(_PermError):
+                office_portal.identity(office_conf["office_id"], office_conf["site_id"], "commercial")
+            frappe_mod.session.user = "bridge@ac.local"
+
+            # Site operacional puro não pode atender endpoint comercial
+            frappe_mod.conf = {"kalkulisto_finance": {"site_role": "operational"}}
+            with self.assertRaises(_PermError):
+                office_portal.identity(office_conf["office_id"], office_conf["site_id"], "commercial")
+            frappe_mod.conf = {"kalkulisto_site_role": "office", "kalkulisto_office": office_conf}
+
+            # Competência de outra solicitação (folha) é recusada ao consultar escrituração
+            with self.assertRaises(_NotFound):
+                office_portal.competence(
+                    "REQ-BOOK",
+                    "COMP-PAY-2026-12",
+                    office_id=office_conf["office_id"],
+                    site_id=office_conf["site_id"],
+                    request_ref="REQ-BOOK",
+                )
+
+            # Bloqueio de folha sem allow_payroll
+            listed_denied = office_portal.list_competences(
+                "REQ-PAY",
+                allow_payroll=False,
+                request_ref="REQ-PAY",
+                office_id=office_conf["office_id"],
+                site_id=office_conf["site_id"],
+            )
+            self.assertFalse(listed_denied[0]["downloadAvailable"])
+            listed_allowed = office_portal.list_competences(
+                "REQ-PAY",
+                allow_payroll=True,
+                request_ref="REQ-PAY",
+                office_id=office_conf["office_id"],
+                site_id=office_conf["site_id"],
+            )
+            self.assertTrue(listed_allowed[0]["downloadAvailable"])

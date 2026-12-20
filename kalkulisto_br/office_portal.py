@@ -7,20 +7,84 @@ from frappe.utils.file_manager import save_file
 from kalkulisto_br.office import COMPETENCE, REQUEST
 
 ROLE = "Kalkulisto Office Bridge"
+INTAKE_ROLE = "Kalkulisto Office Intake"
 MAX_PDF = 2 * 1024 * 1024
+CONTRACT_SCHEMA_VERSION = 1
+OFFICE_SITE_ROLE = "office"
 
 
-def client(ref):
-    if ROLE not in frappe.get_roles():
-        raise frappe.PermissionError
-    record = frappe.db.get_value(REQUEST, {"name": ref, "estado": "Aceita"}, "name")
+def attest_office_site(office_id=None, site_id=None, purpose="commercial"):
+    if purpose not in ("commercial", "intake"):
+        raise frappe.PermissionError("Finalidade inválida para o site comercial.")
+    if frappe.session.user in ("Guest", "Administrator"):
+        raise frappe.PermissionError("Usuário técnico inválido para o portal do escritório.")
+
+    finance_conf = frappe._dict(frappe.conf.get("kalkulisto_finance") or {})
+    if (
+        finance_conf.get("site_role") == "operational"
+        and frappe.conf.get("kalkulisto_site_role") != OFFICE_SITE_ROLE
+    ):
+        raise frappe.PermissionError(
+            "Site operacional não pode atender endpoints comerciais do escritório."
+        )
+
+    required_role = ROLE if purpose == "commercial" else INTAKE_ROLE
+    if required_role not in frappe.get_roles():
+        raise frappe.PermissionError("Papel de integração do escritório ausente.")
+
+    office_conf = frappe._dict(frappe.conf.get("kalkulisto_office") or {})
+    if office_conf or office_id is not None or site_id is not None:
+        if not office_conf:
+            raise frappe.PermissionError("Configuração kalkulisto_office ausente neste site.")
+        if office_conf.get("enabled") is False:
+            raise frappe.ValidationError("Integração comercial desativada neste site.")
+        if office_conf.get("site_role") != OFFICE_SITE_ROLE:
+            raise frappe.PermissionError("Papel comercial explícito obrigatório neste site.")
+        if office_conf.get("site_name") != frappe.local.site:
+            raise frappe.PermissionError("Nome do site comercial diverge da configuração.")
+        if office_id is not None and office_conf.get("office_id") != office_id:
+            raise frappe.PermissionError("Escritório informado diverge do site comercial.")
+        if site_id is not None and office_conf.get("site_id") != site_id:
+            raise frappe.PermissionError("site_id informado diverge do site comercial.")
+        expected_user = (
+            office_conf.get("bridge_user")
+            if purpose == "commercial"
+            else office_conf.get("intake_user")
+        )
+        if expected_user and frappe.session.user != expected_user:
+            raise frappe.PermissionError("Conta de integração do escritório inválida.")
+    return office_conf
+
+
+@frappe.whitelist(methods=["POST"])
+def identity(officeId, siteId, purpose="commercial"):
+    office_conf = attest_office_site(office_id=officeId, site_id=siteId, purpose=purpose)
+    return {
+        "schemaVersion": CONTRACT_SCHEMA_VERSION,
+        "officeId": office_conf.office_id,
+        "siteId": office_conf.site_id,
+        "siteName": office_conf.site_name,
+        "siteRole": OFFICE_SITE_ROLE,
+        "purpose": purpose,
+        "integrationUser": frappe.session.user,
+        "capabilities": {
+            "officePortal": True,
+        },
+    }
+
+
+def client(ref, *, office_id=None, site_id=None, request_ref=None):
+    attest_office_site(office_id=office_id, site_id=site_id, purpose="commercial")
+    target = request_ref or ref
+    record = frappe.db.get_value(REQUEST, {"name": target, "estado": "Aceita"}, "name")
     if not record:
         raise frappe.DoesNotExistError
     return record
 
 
-def competence(ref, name):
-    if not frappe.db.exists(COMPETENCE, {"name": name, "solicitacao": client(ref)}):
+def competence(ref, name, *, office_id=None, site_id=None, request_ref=None):
+    root = client(ref, office_id=office_id, site_id=site_id, request_ref=request_ref)
+    if not frappe.db.exists(COMPETENCE, {"name": name, "solicitacao": root}):
         raise frappe.DoesNotExistError
     return frappe.get_doc(COMPETENCE, name)
 
@@ -37,8 +101,8 @@ def published_file(row, allow_payroll):
 
 
 @frappe.whitelist(methods=["POST"])
-def list_competences(ref, allow_payroll=False):
-    root = client(ref)
+def list_competences(ref, allow_payroll=False, request_ref=None, office_id=None, site_id=None):
+    root = client(ref, office_id=office_id, site_id=site_id, request_ref=request_ref)
     rows = frappe.get_all(COMPETENCE, filters={"solicitacao": root},
                           fields=["name", "competencia", "estado", "arquivo_publicado", "tipo_entrega"],
                           order_by="competencia desc", limit=100)
@@ -49,8 +113,8 @@ def list_competences(ref, allow_payroll=False):
 
 
 @frappe.whitelist(methods=["POST"])
-def upload_document(ref, name, content):
-    row = competence(ref, name)
+def upload_document(ref, name, content, request_ref=None, office_id=None, site_id=None):
+    row = competence(ref, name, office_id=office_id, site_id=site_id, request_ref=request_ref)
     if row.estado == "Concluída":
         frappe.throw("Esta competência foi concluída.")
     if len(content) > 4 * ((MAX_PDF + 2) // 3):
@@ -66,8 +130,8 @@ def upload_document(ref, name, content):
 
 
 @frappe.whitelist(methods=["POST"])
-def download_document(ref, name, allow_payroll=False):
-    row = competence(ref, name)
+def download_document(ref, name, allow_payroll=False, request_ref=None, office_id=None, site_id=None):
+    row = competence(ref, name, office_id=office_id, site_id=site_id, request_ref=request_ref)
     file_id = published_file(row, allow_payroll is True)
     if not file_id:
         raise frappe.DoesNotExistError
