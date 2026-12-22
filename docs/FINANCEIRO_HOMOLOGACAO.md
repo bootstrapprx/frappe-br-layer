@@ -97,3 +97,11 @@ bench --site <site-hml> run-tests --app kalkulisto_br
 # No BFF de homologação (após migração SQL 010.sql):
 MIGRATION_DATABASE_URL=<dsn-hml-migrator> node apps/bff/src/scripts/migrate.js
 ```
+
+## Livros da empresa no portal
+
+A leitura dos detalhes do Diário e do Razão tem autorização própria por site. Na ação de vínculo financeiro do Karitas, envie `ledger_enabled: true` dentro de `kalkulisto_finance` para a empresa operacional autorizada. Uma vinculação nova começa com a leitura desativada quando o campo é omitido. Em uma revinculação, a omissão mantém o valor existente. Use `false` para retirar a autorização. A prévia de balancete continua independente.
+
+O método privado `kalkulisto_br.finance.ledger_movements` recebe `siteId`, `companyRef`, `actorId`, `period` no formato AAAA-MM e opcionalmente `accountId`. Ele retorna as aberturas por conta e as partidas confirmadas até a data do site, em centavos de reais. O saldo é devedor quando positivo e credor quando negativo. A consulta exige livro padrão, exclui cancelamentos e falha se a precisão, o escopo ou o limite de 2.000 partidas forem incompatíveis. Para restringir o volume, abra uma conta analítica pelo plano.
+
+Na homologação, compare a abertura, os débitos, os créditos e o saldo final de uma conta com o mesmo período do razão da empresa. Confira também uma conta sem movimentos e uma partida cancelada. Verifique que os comandos de conciliação e cadastro local só aparecem no controle interno. O método não altera documentos, nomes de conta, saldos ou conciliações.

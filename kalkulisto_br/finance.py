@@ -1499,3 +1499,75 @@ def record_payment(
         "invoice": updated_invoice,
         "meta": _meta(settings),
     }
+
+
+@frappe.whitelist(methods=["POST"])
+def ledger_movements(siteId, companyRef, actorId, period, accountId=None):
+    """Monthly posted entries. Opening amounts and lines share one database snapshot."""
+    settings = _attest(siteId, companyRef, actorId)
+    if settings.get("ledger_enabled") is not True:
+        raise Unavailable("Consulta de lançamentos não habilitada para esta empresa.")
+    if not isinstance(period, str) or not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", period):
+        raise BadRequest("Competência inválida.")
+    year, month = map(int, period.split("-"))
+    if not 1900 <= year <= 9998:
+        raise BadRequest("Competência inválida.")
+    first = date(year, month, 1)
+    current = getdate(today())
+    if first > current:
+        raise BadRequest("Escolha uma competência até o mês atual.")
+    through = min(date(year, month, monthrange(year, month)[1]), current)
+    if accountId is not None and not _identifier(accountId):
+        raise BadRequest("Conta inválida.")
+    book = frappe.db.get_value("Company", settings.company, "default_finance_book") or ""
+    # Prior entries collapse to a single opening row per account. Keep the
+    # original posting sequence within a day and do not return private remarks.
+    rows = frappe.db.sql(
+        """
+        SELECT gl.account AS account_id,
+               CASE WHEN gl.posting_date >= %(first)s THEN gl.name END AS entry_id,
+               MAX(gl.posting_date) AS posted,
+               MAX(gl.voucher_type) AS kind,
+               MAX(gl.voucher_no) AS reference,
+               MAX(CASE WHEN acc.name IS NULL OR acc.is_group <> 0
+                          OR COALESCE(acc.account_currency, '') <> 'BRL'
+                          OR COALESCE(gl.account_currency, '') <> 'BRL'
+                          OR COALESCE(gl.finance_book, '') NOT IN ('', %(book)s)
+                          OR gl.debit IS NULL OR gl.credit IS NULL
+                          OR gl.debit < 0 OR gl.credit < 0
+                          OR gl.debit <> ROUND(gl.debit, 2) OR gl.credit <> ROUND(gl.credit, 2)
+                        THEN 1 ELSE 0 END) AS unsupported,
+               CAST(SUM(gl.debit) AS CHAR) AS dr, CAST(SUM(gl.credit) AS CHAR) AS cr
+          FROM `tabGL Entry` gl
+          LEFT JOIN `tabAccount` acc ON acc.name = gl.account AND acc.company = gl.company
+         WHERE gl.company = %(company)s AND gl.docstatus = 1 AND gl.is_cancelled = 0
+           AND gl.posting_date <= %(through)s
+           AND (%(account)s IS NULL OR gl.account = %(account)s)
+         GROUP BY gl.account, CASE WHEN gl.posting_date >= %(first)s THEN gl.name END
+         ORDER BY MAX(gl.posting_date), MAX(gl.creation), entry_id
+         LIMIT %(limit)s
+        """,
+        {"company": settings.company, "account": accountId, "book": book,
+         "first": first.isoformat(), "through": through.isoformat(), "limit": MAX_CHART_ACCOUNTS + 2001},
+        as_dict=True,
+    )
+    opening, entries = [], []
+    for row in rows:
+        if row.unsupported or not _identifier(row.account_id) or (accountId and row.account_id != accountId):
+            raise Unavailable("Movimento incompatível com a conta ou o livro em reais.")
+        debit = _minor(row.dr, allow_zero=True, max_minor=MAX_AGGREGATE_MINOR)
+        credit = _minor(row.cr, allow_zero=True, max_minor=MAX_AGGREGATE_MINOR)
+        if debit is None or credit is None:
+            raise Unavailable("Valor fora da precisão de centavos.")
+        if row.entry_id is None:
+            opening.append({"accountId": row.account_id, "balanceMinor": debit - credit})
+        else:
+            entries.append({
+                "id": row.entry_id, "accountId": row.account_id,
+                "date": str(row.posted), "reference": row.reference, "kind": row.kind,
+                "debitMinor": debit, "creditMinor": credit,
+            })
+        if len(entries) > 2000 or len(opening) > MAX_CHART_ACCOUNTS:
+            raise Unavailable("Consulta muito extensa. Selecione uma conta.")
+    return {"meta": _meta(settings), "currency": CURRENCY, "period": period,
+            "through": through.isoformat(), "opening": opening, "entries": entries}

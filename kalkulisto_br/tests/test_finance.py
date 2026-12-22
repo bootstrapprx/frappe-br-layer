@@ -539,6 +539,38 @@ class FinanceIntegrationContractTests(unittest.TestCase):
         self.assertEqual(sum(row["periodDebitMinor"] for row in result["accounts"]), 155000)
         self.assertEqual(sum(row["periodCreditMinor"] for row in result["accounts"]), 155000)
 
+    def test_ledger_rejects_wrong_scope_and_reads_opening_and_postings(self):
+        read = self.finance.ledger_movements
+        args = (self.SITE_ID, self.COMPANY, self.ACTOR_ID, "2026-12")
+        with patch.object(self.finance.frappe.db, "sql", create=True) as query:
+            with self.assertRaises(self.finance.Unavailable):
+                read(*args)
+            self.erp.conf["kalkulisto_finance"]["ledger_enabled"] = True
+            with self.assertRaises(_PermissionError):
+                read(self.SITE_ID, "Outra", self.ACTOR_ID, "2026-12")
+            with self.assertRaises(self.finance.BadRequest):
+                read(*args[:3], "2026-13")
+            query.assert_not_called()
+            opening = _FrappeDict(account_id="Caixa", entry_id=None, dr="10.05", cr="15.60")
+            line = _FrappeDict(account_id="Caixa", entry_id="001", dr="9.02", cr="0.00",
+                               kind="Payment Entry", reference="REC-1", posted="2026-12-12")
+            query.return_value = [opening, line]
+            result = read(*args, accountId="Caixa")
+            self.assertEqual(result["opening"][0]["balanceMinor"], -555)
+            self.assertEqual(result["entries"][0]["debitMinor"], 902)
+            self.assertEqual(query.call_args.args[1]["company"], self.COMPANY)
+            self.assertEqual(query.call_args.args[1]["through"], "2026-12-16")
+            self.assertIn("gl.is_cancelled = 0", query.call_args.args[0])
+            with self.assertRaises(self.finance.Unavailable):
+                read(*args, accountId="Banco")
+            line.dr = "12.001"
+            with self.assertRaises(self.finance.Unavailable):
+                read(*args)
+            line.dr = "12.00"
+            query.return_value = [line] * 2001
+            with self.assertRaises(self.finance.Unavailable):
+                read(*args)
+
     def test_trial_balance_defaults_to_denial_and_respects_original_attestation(self):
         with patch.object(self.finance.frappe.db, "sql", create=True) as select:
             with self.assertRaises(self.finance.Unavailable):
