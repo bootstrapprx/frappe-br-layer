@@ -73,6 +73,64 @@ def identity(officeId, siteId, purpose="commercial"):
     }
 
 
+@frappe.whitelist(methods=["POST"])
+def list_service_requests(offset=0, limit=100, reference=None, office_id=None, site_id=None):
+    """Fila do escritório. A conta de entrada continua restrita à criação."""
+    attest_office_site(office_id=office_id, site_id=site_id, purpose="commercial")
+    if reference is not None and (not isinstance(reference, str) or not reference.strip()):
+        raise frappe.ValidationError("Referência inválida.")
+    filters = {"estado": ["in", ["Recebida", "Aceita"]]}
+    if reference:
+        filters["name"] = reference
+    rows = frappe.get_all(
+        REQUEST,
+        filters=filters,
+        fields=["name", "empresa", "solicitante", "email", "periodicidade", "estado", "creation"],
+        order_by="creation desc, name desc",
+        start=max(0, int(offset)),
+        limit=1 if reference else min(101, max(1, int(limit))),
+    )
+    for row in rows:
+        local, _, domain = (row.pop("email", "") or "").partition("@")
+        row["emailMasked"] = f"{local[:1]}***@{domain}" if domain else ""
+    return rows
+
+
+@frappe.whitelist(methods=["POST"])
+def sync_client_account(portal_account_id, kind, display_name, legal_name=None, tax_id=None,
+                        office_id=None, site_id=None):
+    """A referência legada de atendimento não identifica o cliente comercial."""
+    attest_office_site(office_id=office_id, site_id=site_id, purpose="commercial")
+    name = (legal_name or display_name or "").strip()[:140]
+    if not portal_account_id or not name or kind not in ("pf", "pj"):
+        raise frappe.ValidationError("Confira os dados do cliente.")
+    customer_type = "Individual" if kind == "pf" else "Company"
+    if tax_id:
+        if not isinstance(tax_id, str) or not tax_id.isascii() or not tax_id.isdigit() or len(tax_id) != (11 if kind == "pf" else 14):
+            raise frappe.ValidationError("Confira o CPF ou CNPJ.")
+        formatted = (
+            f"{tax_id[:3]}.{tax_id[3:6]}.{tax_id[6:9]}-{tax_id[9:]}"
+            if kind == "pf"
+            else f"{tax_id[:2]}.{tax_id[2:5]}.{tax_id[5:8]}/{tax_id[8:12]}-{tax_id[12:]}"
+        )
+        matches = frappe.get_list(
+            "Customer", filters={"tax_id": ["in", [tax_id, formatted]]},
+            fields=["name", "customer_type"], limit=2,
+        )
+        if matches:
+            if len(matches) != 1 or matches[0].customer_type != customer_type:
+                raise frappe.ValidationError("Confira os cadastros comerciais para este documento.")
+            return {"customer_ref": matches[0].name}
+    if frappe.get_list("Customer", filters={"customer_name": name}, fields=["name"], limit=1):
+        raise frappe.ValidationError("Confira o documento do cliente de mesmo nome.")
+    customer = frappe.get_doc({
+        "doctype": "Customer", "customer_name": name, "customer_type": customer_type,
+        "tax_id": tax_id or "",
+    })
+    customer.insert()
+    return {"customer_ref": customer.name}
+
+
 def client(ref, *, office_id=None, site_id=None, request_ref=None):
     attest_office_site(office_id=office_id, site_id=site_id, purpose="commercial")
     target = request_ref or ref

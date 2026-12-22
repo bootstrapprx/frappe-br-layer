@@ -130,6 +130,39 @@ class OfficeTests(unittest.TestCase):
             self.assertEqual(ident["siteRole"], "office")
             self.assertEqual(ident["capabilities"], {"officePortal": True})
 
+            with patch.object(frappe_mod, "get_all", return_value=[{
+                "name": "REQ-1", "email": "ana@example.invalid", "estado": "Aceita",
+            }]) as intake:
+                with self.assertRaises(_PermError):
+                    office_portal.list_service_requests(office_id="wrong-office")
+                roles[:] = ["Kalkulisto Office Intake"]
+                with self.assertRaises(_PermError):
+                    office_portal.list_service_requests()
+                intake.assert_not_called()
+                roles[:] = ["Kalkulisto Office Bridge"]
+                result = office_portal.list_service_requests(reference="REQ-1")
+                self.assertEqual(intake.call_args.kwargs["filters"]["name"], "REQ-1")
+                self.assertEqual(intake.call_args.kwargs["limit"], 1)
+                self.assertNotIn("email", result[0])
+                self.assertEqual(result[0]["emailMasked"], "a***@example.invalid")
+
+            args = {"portal_account_id": "a", "kind": "pj", "display_name": "Aurora"}
+            customer = SimpleNamespace(name="C-1", customer_type="Company")
+            frappe_mod.get_list = Mock(return_value=[customer])
+            with self.assertRaises(_ValidationError):
+                office_portal.sync_client_account(**args)
+            args["tax_id"] = "11222333000181"
+            self.assertEqual(office_portal.sync_client_account(**args), {"customer_ref": "C-1"})
+            self.assertIn("11.222.333/0001-81", frappe_mod.get_list.call_args.kwargs["filters"]["tax_id"][1])
+            frappe_mod.get_list.return_value = [customer, customer]
+            with self.assertRaises(_ValidationError):
+                office_portal.sync_client_account(**args)
+            frappe_mod.get_doc.assert_not_called()
+            frappe_mod.get_list.return_value = []
+            frappe_mod.get_doc.return_value.name = "C-2"
+            self.assertEqual(office_portal.sync_client_account(**args), {"customer_ref": "C-2"})
+            frappe_mod.get_doc.return_value.insert.assert_called_once_with()
+
             # Divergência de office_id / site_id / usuário é recusada
             with self.assertRaises(_PermError):
                 office_portal.identity("wrong-office", office_conf["site_id"], "commercial")
