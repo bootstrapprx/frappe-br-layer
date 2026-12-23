@@ -32,7 +32,9 @@ def load(issuer, lock=False):
         (issuer,),
     )
     for command, result in rows:
-        require(practice.apply(json.loads(command)) == json.loads(result))
+        require(
+            practice.apply(json.loads(command), historical=True) == json.loads(result)
+        )
     return practice
 
 
@@ -44,6 +46,8 @@ def record(command):
     c = dict(
         command, issuer=issuer, at=previous[0]["at"] if previous else int(time.time())
     )
+    if not previous or "semantics" in previous[0]:
+        c["semantics"] = 2
     result = practice.apply(c)
     if not previous:
         frappe.db.sql(

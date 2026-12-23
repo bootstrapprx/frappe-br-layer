@@ -39,11 +39,15 @@ class Practice:
         self.notices = []
         self.movements = []
         self.receipts = {}
+        self.events = {}
+        self.corrections = {}
+        self.returned = {}
+        self.postings = {}
         self.delinquent = None
         self.closed = None
         self.deadline_owner = None
 
-    def apply(self, command):
+    def apply(self, command, *, historical=False):
         c = deepcopy(command)
         require(
             c["issuer"] == self.issuer
@@ -59,7 +63,18 @@ class Practice:
             return deepcopy(result)
         # Fail atomically even when exercising the reducer without a database.
         draft = deepcopy(self)
-        result = draft.transition(c)
+        draft.legacy = historical and c.get("semantics", 1) == 1
+        event = c.get("external_event")
+        if event:
+            payload = {k: v for k, v in c.items() if k not in ("operation", "at")}
+            if event in draft.events:
+                old, result = draft.events[event]
+                require(old == payload)
+            else:
+                result = draft.transition(c)
+                draft.events[event] = (payload, result)
+        else:
+            result = draft.transition(c)
         draft.receipts[key] = (c, deepcopy(result))
         self.__dict__.update(draft.__dict__)
         return result
@@ -220,7 +235,7 @@ class Practice:
             require(milestone not in o["delivered"])
             value = o["milestones"][milestone]
             o["delivered"][milestone] = c["evidence"]
-            self.consume(o, value, "delivery")
+            self.consume(o, value, "delivery", milestone)
             if o["consumed"] == o["price"]:
                 o["status"] = "closed"
             return value
@@ -237,6 +252,22 @@ class Practice:
             return o["consumed"]
         if action in ("dispute", "won"):
             return self.dispute(o, c)
+        if action == "adjust_progress":
+            value = amount(c["amount"])
+            require(
+                o["status"] == "cancelled"
+                and o.get("review") == value
+                and c["approved"]
+            )
+            self.confirm_posting(c, value)
+            o["recognized"] -= value
+            o["review"] = 0
+            self.movements.append(("progress_reversal", key, c["operation"], -value))
+            return value
+        if action in ("reverse_delivery", "repair_delivery") and not self.legacy:
+            return self.reverse(o, c)
+        if action in ("settle_reversal", "confirm_reversal"):
+            return self.resolve(o, c)
         if action == "reverse_delivery":
             require(
                 c["approved"] and o["delivered"].get(c["milestone"]) == c["original"]
@@ -256,7 +287,8 @@ class Practice:
             require(c["approved"] and c["origin"] in o["origins"])
             transfer = self.transfers[c["origin"]]
             value = amount(c["amount"])
-            require(value <= transfer["return_due"])
+            require(value <= transfer["return_due"] - transfer.get("protected", 0))
+            self.returned[c["origin"]] = self.returned.get(c["origin"], 0) + value
             transfer["return_due"] -= value
             self.movements.append(("refund", c["origin"], value))
             return value
@@ -264,12 +296,91 @@ class Practice:
             require(c["approved"] and c["origin"] in o["origins"])
             transfer = self.transfers[c["origin"]]
             value = amount(c["amount"])
-            require(value <= transfer["funded"])
+            require(
+                value
+                <= transfer["funded"] - (0 if self.legacy else transfer.get("spent", 0))
+            )
             move(self.lots[key], "available", "returned", value)
             transfer["funded"] -= value
             transfer["return_due"] += value
             return value
         raise ValueError("Unknown action")
+
+    def confirm_posting(self, c, value):
+        ref = c.get("posting")
+        require(
+            ref and ref not in self.postings and c["approved"] and c["amount"] == value
+        )
+        self.postings[ref] = (c["payer"], -value)
+
+    def reverse(self, o, c):
+        m = c["milestone"]
+        require(
+            c["approved"] and c["original"] and o["delivered"].get(m) == c["original"]
+        )
+        reversals = o.setdefault("reversals", {})
+        if c["action"] == "repair_delivery":
+            require(type(reversals.get(m)) is int)
+        else:
+            require(m not in reversals)
+        value = amount(c.get("amount", o["milestones"][m]))
+        require(value <= o["milestones"][m])
+        remaining = value
+        rails = {}
+        for ref, origin, part in o["sources"][m]:
+            take = min(remaining, part)
+            if not take:
+                break
+            lot = self.lots[ref]
+            corrected = lot.get("corrected", 0) + take
+            require(corrected + lot["receivable"] <= lot["consumed"])
+            lot["corrected"] = corrected
+            t = self.transfers[origin]
+            t["protected"] = t.get("protected", 0) + take
+            t["return_due"] += take
+            rails[origin] = rails.get(origin, 0) + take
+            remaining -= take
+        require(not remaining)
+        movement = c["operation"]
+        reversals[m] = movement
+        self.corrections[movement] = {
+            "request": o["request"],
+            "due": rails,
+            "amount": value,
+            "posted": False,
+        }
+        self.movements.append(("approved_reversal", o["request"], movement, value))
+        return value
+
+    def resolve(self, o, c):
+        movement = c["movement"]
+        correction = self.corrections[movement]
+        require(
+            correction["request"] == o["request"]
+            and not correction["posted"]
+            and c["approved"]
+        )
+        value = amount(c["amount"])
+        if c["action"] == "settle_reversal":
+            origin = c["origin"]
+            require(
+                c.get("external_event")
+                and c.get("bank_evidence")
+                and value <= correction["due"].get(origin, 0)
+            )
+            correction["due"][origin] -= value
+            t = self.transfers[origin]
+            t["protected"] -= value
+            t["return_due"] -= value
+            self.returned[origin] = self.returned.get(origin, 0) + value
+            self.movements.append(("bank_return", movement, origin, value))
+        else:
+            require(not any(correction["due"].values()))
+            self.confirm_posting(c, correction["amount"])
+            correction["posted"] = True
+            o["corrected"] = o.get("corrected", 0) + value
+            self.movements.append(("revenue_reversal", o["request"], movement, -value))
+        return value
 
     def bank(self, o, c):
         require(
@@ -339,7 +450,7 @@ class Practice:
         o.update(status="reserved", reserved_at=now, expiry=now + 7 * DAY)
         return "reserved"
 
-    def consume(self, o, value, kind):
+    def consume(self, o, value, kind, milestone=None):
         remaining = value
         for ref, balance in o["allocations"].items():
             part = min(balance, remaining)
@@ -347,6 +458,21 @@ class Practice:
                 move(self.lots[ref], "reserved", "consumed", part)
                 o["allocations"][ref] -= part
                 self.movements.append((kind, o["request"], ref, part))
+                # A consumed slice keeps the original rail even when reused by another order.
+                left = part
+                for origin in self.orders[ref]["origins"]:
+                    t = self.transfers[origin]
+                    used = t.get("spent", 0)
+                    take = min(left, max(0, t["funded"] - used))
+                    if take:
+                        t["spent"] = used + take
+                        if milestone is not None:
+                            o.setdefault("sources", {}).setdefault(
+                                milestone, []
+                            ).append((ref, origin, take))
+                        left -= take
+                if not self.legacy:
+                    require(left == 0)
                 remaining -= part
         require(remaining == 0)
         o["consumed"] += value
@@ -358,6 +484,7 @@ class Practice:
                 move(self.lots[ref], "reserved", "available", value)
                 o["allocations"][ref] = 0
         o["status"] = "cancelled"
+        o["review"] = o["recognized"] - o["consumed"]
 
     def dispute(self, o, c):
         key, case = o["request"], c["case"]
@@ -403,7 +530,9 @@ class Practice:
                 target["allocations"][key] -= part
                 allocations.append((target["request"], part))
                 remaining -= part
-        require(remaining <= lot["consumed"] - lot["receivable"])
+        require(
+            remaining <= lot["consumed"] - lot["receivable"] - lot.get("corrected", 0)
+        )
         lot["receivable"] += remaining
         self.cases[case] = {
             "lot": key,
@@ -419,7 +548,14 @@ class Practice:
         orders = [o for o in self.orders.values() if o["payer"] == payer]
         expected = {"free": self.free(payer)}
         for o in orders:
-            delta = o["recognized"] - o["consumed"]
+            for movement in o.get("reversals", {}).values():
+                require(
+                    movement in self.corrections
+                    and self.corrections[movement]["posted"]
+                )
+            net_recognition = o["recognized"] - o.get("corrected", 0)
+            net_consumption = o["consumed"] - o.get("corrected", 0)
+            delta = net_recognition - net_consumption
             if final or o["status"] in ("closed", "cancelled"):
                 require(delta == 0)
             expected[o["request"]] = sum(o["allocations"].values()) - delta
@@ -466,11 +602,30 @@ def review_close(practice, payer, snapshot, policy, at):
     for key, order in practice.orders.items():
         if order["payer"] != payer:
             continue
-        if snapshot["performance"].get(key) != order["recognized"]:
+        if snapshot["performance"].get(key) != order["recognized"] - order.get(
+            "corrected", 0
+        ):
             exceptions.append(("performance", key))
-        if order.get("reversals"):
+        if any(
+            not practice.corrections.get(m, {}).get("posted")
+            for m in order.get("reversals", {}).values()
+        ):
             exceptions.append(("reversal", key))
     for case, d in practice.cases.items():
         if not d["won"] and practice.lots[d["lot"]]["payer"] == payer:
             exceptions.append(("dispute", case))
+    checks = {
+        "bank_returns": {ref: v for ref, v in practice.returned.items() if ref in bank},
+        "adjustments": {
+            ref: v for ref, (owner, v) in practice.postings.items() if owner == payer
+        },
+        "receivables": {
+            ref: l["receivable"]
+            for ref, l in practice.lots.items()
+            if l["payer"] == payer and l["receivable"]
+        },
+    }
+    for name, expected in checks.items():
+        if snapshot.get(name, {}) != expected:
+            exceptions.append((name, payer))
     return exceptions
