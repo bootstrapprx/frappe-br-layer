@@ -13,13 +13,21 @@ def _decode(value):
     return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
 
 
+def _encode(value):
+    return base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
+
+
 def verify_code(code, public_key, *, office_id, payer_id=None, now=None):
     try:
         prefix, payload, signature = code.strip().split(".")
         if prefix != "KPC1":
             raise ValueError
         raw = _decode(payload)
-        Ed25519PublicKey.from_public_bytes(_decode(public_key)).verify(_decode(signature), raw)
+        signature_bytes = _decode(signature)
+        public_bytes = _decode(public_key)
+        if _encode(raw) != payload or _encode(signature_bytes) != signature or _encode(public_bytes) != public_key:
+            raise ValueError
+        Ed25519PublicKey.from_public_bytes(public_bytes).verify(signature_bytes, raw)
         claims = json.loads(raw)
         if json.dumps(claims, sort_keys=True, separators=(",", ":")).encode() != raw:
             raise ValueError
