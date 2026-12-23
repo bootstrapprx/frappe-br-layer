@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\": \"hdr1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Kalkulisto BR - Base Brasileira</b></span>\", \"col\": 12}}, {\"id\": \"card1\", \"type\": \"card\", \"data\": {\"card_name\": \"Documentos\", \"col\": 4}}]",
+ "content": "[{\"id\": \"hdr1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Kalkulisto BR - Base Brasileira</b></span>\", \"col\": 12}}, {\"id\": \"carteira\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Carteira e serviços\", \"col\": 4}}, {\"id\": \"office\", \"type\": \"card\", \"data\": {\"card_name\": \"Escritório contábil\", \"col\": 4}}, {\"id\": \"card1\", \"type\": \"card\", \"data\": {\"card_name\": \"Documentos\", \"col\": 4}}]",
  "creation": "2026-01-01 00:00:00.000000",
  "doctype": "Workspace",
  "for_user": "",
@@ -10,6 +10,35 @@
  "is_hidden": 0,
  "label": "Base Brasileira",
  "links": [
+  {
+   "type": "Card Break",
+   "label": "Escritório contábil",
+   "link_count": 4
+  },
+  {
+   "type": "Link",
+   "label": "Carteira e serviços",
+   "link_type": "Page",
+   "link_to": "escritorio-contabil"
+  },
+  {
+   "type": "Link",
+   "label": "Solicitações",
+   "link_type": "DocType",
+   "link_to": "Solicitacao de Servico Contabil"
+  },
+  {
+   "type": "Link",
+   "label": "Competências",
+   "link_type": "DocType",
+   "link_to": "Competencia de Atendimento Contabil"
+  },
+  {
+   "type": "Link",
+   "label": "Clientes",
+   "link_type": "DocType",
+   "link_to": "Customer"
+  },
   {
    "hidden": 0,
    "label": "Documentos",
@@ -40,7 +69,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-01-01 00:00:00.000000",
+ "modified": "2026-12-22 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Brazilian Foundation",
  "name": "Base Brasileira",
@@ -51,6 +80,13 @@
  "quick_lists": [],
  "roles": [],
  "sequence_id": 1.0,
- "shortcuts": [],
+ "shortcuts": [
+  {
+   "type": "Page",
+   "link_to": "escritorio-contabil",
+   "label": "Carteira e serviços",
+   "color": "Green"
+  }
+ ],
  "title": "Base Brasileira"
 }

@@ -9,8 +9,8 @@ def accepted_monthly_requests(today):
 
     return frappe.get_all(
         REQUEST,
-        filters={"estado": "Aceita", "periodicidade": "Mensal", "inicio_do_atendimento": ["<=", today]},
-        fields=["name", "empresa"],
+        filters={"estado": "Aceita", "etapa": "Em execução", "periodicidade": "Mensal", "inicio_do_atendimento": ["<=", today]},
+        fields=["name", "empresa", "responsavel"],
     )
 
 
@@ -36,4 +36,5 @@ def open_monthly_competences(today=None):
             "solicitacao": request["name"],
             "empresa": request["empresa"],
             "competencia": month,
+            "responsavel": request.get("responsavel"),
         })

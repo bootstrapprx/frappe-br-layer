@@ -20,6 +20,19 @@ A matriz de decisões está em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); os 
 
 O app foi empacotado como um pacote único por ora, embora os módulos/domínios sejam separados por módulo Frappe. Apps opcionais (HRMS, SISAPRI, Kalkulisto Licitante, inbox seguro, IA/MCP ou localização OCA) não são dependências obrigatórias.
 
+## Escritório contábil no Desk
+
+Abra **Kalkulisto BR → Escritório contábil** ou acesse `/desk/escritorio-contabil`. A carteira reúne as solicitações e competências que o usuário pode consultar no site atual. O acesso requer o papel **Kalkulisto Contador** ou **System Manager**. Para vincular cadastros, conceda também as permissões de leitura ou seleção necessárias no ERPNext. A identidade de entrada do portal continua restrita à criação de pedidos.
+
+1. Em **A vincular**, confira o solicitante e a empresa. Selecione os serviços de um mesmo cliente e use **Vincular cliente**. O vínculo com o cliente comercial (`Customer`) reúne os serviços na carteira. Nomes iguais, por si só, mantêm solicitações separadas. Indique a empresa contábil (`Company`) somente se a escrituração ocorrer no próprio site.
+2. Em **Clientes**, abra **Ver serviços**. A etapa do cliente reflete a relação mais ativa entre os serviços visíveis. Um cliente com serviço em execução continua ativo mesmo quando outro serviço é encerrado.
+3. Em **Serviços**, acompanhe o pedido desde o recebimento e a negociação até a contratação, a implantação e a execução. A contratação exige um cliente vinculado. A suspensão e o encerramento exigem motivo. É possível retomar um serviço suspenso. Para um novo contrato após o encerramento, abra outra solicitação.
+4. Em **Competências**, escolha o mês e filtre por responsável ou atraso. A rotina diária abre a competência do mês para serviços mensais em execução a partir da data de início. A ação **Abrir competência** também permite abrir um mês específico. Repetir a ação preserva o registro existente e seu histórico.
+
+Para distribuir a fila, selecione vários serviços ou competências e use **Atribuir**, **Definir prazo** ou **Alterar etapa**. Confira a seleção antes de confirmar. Se alguém tiver alterado um registro, atualize a carteira e refaça a seleção.
+
+Em sites existentes, a atualização pelo Karitas deve incluir a migração do site e a atualização dos assets. A migração preserva protocolos e competências, interpreta solicitações antigas aceitas como serviços em execução e deixa a confirmação de vínculos com o escritório. Confira a data de início dos serviços antigos para a rotina mensal. A carteira usa os registros do site atual, sem sincronização automática de etapas com outros sites ou com o portal web.
+
 ## Ambiente e instalação
 
 Versões verificadas na validação original: Frappe 16.61.0 e ERPNext 16.60.0.

@@ -32,3 +32,8 @@ scheduler_events = {
     "daily": ["kalkulisto_br.office.open_monthly_competences"],
     "cron": {"* * * * *": ["kalkulisto_br.pos.process_pending_sales"]},
 }
+
+doctype_js = {
+    "Customer": "public/js/office_links.js",
+    "Company": "public/js/office_links.js",
+}

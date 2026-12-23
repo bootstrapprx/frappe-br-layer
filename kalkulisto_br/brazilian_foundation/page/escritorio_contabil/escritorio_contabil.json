@@ -1,0 +1,18 @@
+{
+ "doctype": "Page",
+ "creation": "2026-12-22 18:00:00.000000",
+ "modified": "2026-12-22 18:00:00.000000",
+ "name": "escritorio-contabil",
+ "page_name": "escritorio-contabil",
+ "module": "Brazilian Foundation",
+ "title": "Escritório contábil",
+ "standard": "Yes",
+ "roles": [
+  {
+   "role": "Kalkulisto Contador"
+  },
+  {
+   "role": "System Manager"
+  }
+ ]
+}

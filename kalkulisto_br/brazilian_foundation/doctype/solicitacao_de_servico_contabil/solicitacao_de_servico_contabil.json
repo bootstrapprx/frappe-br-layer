@@ -7,27 +7,124 @@
  "title_field": "empresa",
  "track_changes": 1,
  "field_order": [
-  "solicitante",
   "empresa",
+  "atendimento",
+  "etapa",
+  "tipo_servico",
+  "cliente",
+  "empresa_contabil",
+  "inicio_do_atendimento",
+  "coluna_equipe",
+  "responsavel",
+  "prazo",
+  "proxima_acao",
+  "motivo",
+  "dados_pedido",
+  "solicitante",
   "email",
   "periodicidade",
   "descricao",
-  "estado",
-  "inicio_do_atendimento"
+  "estado"
  ],
  "fields": [
-  {
-   "fieldname": "solicitante",
-   "label": "Solicitante",
-   "fieldtype": "Data",
-   "reqd": 1
-  },
   {
    "fieldname": "empresa",
    "label": "Empresa",
    "fieldtype": "Data",
    "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "atendimento",
+   "label": "Atendimento",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "etapa",
+   "label": "Etapa do serviço",
+   "fieldtype": "Select",
+   "options": "Recebida\nEm negociação\nContratada\nEm implantação\nEm execução\nSuspensa\nEncerrada",
+   "permlevel": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "tipo_servico",
+   "label": "Serviço",
+   "fieldtype": "Data",
+   "permlevel": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "cliente",
+   "label": "Cliente comercial",
+   "fieldtype": "Link",
+   "options": "Customer",
+   "permlevel": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "empresa_contabil",
+   "label": "Empresa contábil neste site",
+   "fieldtype": "Link",
+   "options": "Company",
+   "permlevel": 1,
+   "description": "Preencha apenas se a escrituração da empresa ocorrer neste site."
+  },
+  {
+   "fieldname": "inicio_do_atendimento",
+   "label": "Início do acompanhamento",
+   "fieldtype": "Date",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "coluna_equipe",
+   "label": "",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "responsavel",
+   "label": "Responsável",
+   "fieldtype": "Link",
+   "options": "User",
+   "permlevel": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "prazo",
+   "label": "Prazo da próxima ação",
+   "fieldtype": "Date",
+   "permlevel": 1,
    "in_list_view": 1
+  },
+  {
+   "fieldname": "proxima_acao",
+   "label": "Próxima ação",
+   "fieldtype": "Data",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "motivo",
+   "label": "Motivo da suspensão ou do encerramento",
+   "fieldtype": "Small Text",
+   "permlevel": 1,
+   "depends_on": "eval:['Suspensa','Encerrada'].includes(doc.etapa)"
+  },
+  {
+   "fieldname": "dados_pedido",
+   "label": "Solicitação original",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "solicitante",
+   "label": "Solicitante",
+   "fieldtype": "Data",
+   "reqd": 1
   },
   {
    "fieldname": "email",
@@ -54,16 +151,12 @@
    "fieldname": "estado",
    "label": "Situação",
    "fieldtype": "Select",
-   "options": "Recebida\nAceita\nEncerrada",
+   "options": "Recebida\nAceita\nSuspensa\nEncerrada",
    "default": "Recebida",
-   "in_list_view": 1,
-   "permlevel": 1
-  },
-  {
-   "fieldname": "inicio_do_atendimento",
-   "label": "Início do acompanhamento",
-   "fieldtype": "Date",
-   "permlevel": 1
+   "in_list_view": 0,
+   "permlevel": 1,
+   "hidden": 1,
+   "read_only": 1
   }
  ],
  "permissions": [
@@ -82,6 +175,28 @@
    "permlevel": 1,
    "read": 1,
    "write": 1
+  },
+  {
+   "role": "Kalkulisto Contador",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Kalkulisto Contador",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  }
+ ],
+ "modified": "2026-12-22 18:00:00.000000",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "search_fields": "empresa,solicitante,cliente,tipo_servico",
+ "links": [
+  {
+   "link_doctype": "Competencia de Atendimento Contabil",
+   "link_fieldname": "solicitacao"
   }
  ]
 }
