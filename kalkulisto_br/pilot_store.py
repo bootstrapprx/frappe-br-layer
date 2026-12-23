@@ -55,31 +55,10 @@ def record(command):
                      VALUES(%s,%s,%s,%s)""",
             (issuer, key, json.dumps(c), json.dumps(result)),
         )
-        frappe.db.sql("INSERT INTO g1_outbox(seq) VALUES(LAST_INSERT_ID())")
+        from kalkulisto_br.pilot_delivery import enqueue
+
+        enqueue(practice, c, result)
     return result
-
-
-def dispatch(send):
-    """One bounded pass. Caller commits attempts even when the peer is unavailable."""
-    issuer = config()["office_id"]
-    rows = frappe.db.sql(
-        """SELECT seq,command_json FROM g1_outbox JOIN g1_journal USING(seq)
-        WHERE issuer=%s AND acknowledged IS NULL AND attempts<5
-        ORDER BY seq LIMIT 20 FOR UPDATE SKIP LOCKED""",
-        (issuer,),
-    )
-    for seq, data in rows:
-        command = json.loads(data)
-        frappe.db.sql("UPDATE g1_outbox SET attempts=attempts+1 WHERE seq=%s", (seq,))
-        try:
-            receipt = send(command)
-        except (TimeoutError, ConnectionError):
-            continue
-        if receipt == (issuer, command["operation"]):
-            frappe.db.sql(
-                "UPDATE g1_outbox SET acknowledged=UTC_TIMESTAMP(6) WHERE seq=%s",
-                (seq,),
-            )
 
 
 def portal_orders(payer, entities, actor, command):

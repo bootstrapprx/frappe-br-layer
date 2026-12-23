@@ -216,17 +216,13 @@ class TestPilotJournal(IntegrationTestCase):
         self.assertEqual(
             (lot["receivable"], lot["available"], lot["consumed"]), (0, 0, 4990)
         )
-        sent = []
-
-        def timeout(c):
-            sent.append(c["operation"])
-            raise TimeoutError
-
-        pilot_store.dispatch(timeout)
-        pilot_store.dispatch(lambda c: (issuer, c["operation"]))
-        self.assertEqual(len(sent), 11)
-        pilot_store.dispatch(timeout)
-        self.assertEqual(len(sent), 11)
+        # Simulator journals without a worker binding are never sent externally.
+        self.assertFalse(
+            frappe.db.sql(
+                "SELECT seq FROM g1_outbox JOIN g1_journal USING(seq) WHERE issuer=%s",
+                (issuer,),
+            )
+        )
 
 
 class TestCommercialWorkflow(IntegrationTestCase):

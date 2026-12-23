@@ -140,6 +140,14 @@ class Practice:
                 due=0,
             )
             return "quoted"
+        if action in ("monthly_intent", "monthly_held"):
+            require(
+                state == "active"
+                and c["contract"]
+                and c["professional"]
+                and entity not in self.monthly
+            )
+            return action
         if action == "monthly":
             require(
                 c["coverage"]
@@ -175,7 +183,10 @@ class Practice:
             )
             require(c["capacity"] and entity not in self.monthly)
             o.update(
-                hold=min(now + DAY, o["expires"]),
+                hold=min(
+                    now + DAY, o["expires"], c.get("central_expiry", o["expires"])
+                ),
+                hold_operation=c["capacity"],
                 due=max(0, o["price"] - self.free(payer)),
             )
             return o["due"]
