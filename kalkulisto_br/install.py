@@ -5,6 +5,9 @@ import frappe
 
 
 def after_install():
+    from kalkulisto_br.patches.pilot import execute
+
+    execute()
     setup_dir = Path(__file__).parent / "setup"
     roles_file = setup_dir / "roles.json"
     if roles_file.exists():

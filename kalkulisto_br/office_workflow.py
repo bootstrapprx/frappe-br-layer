@@ -43,6 +43,10 @@ def validate_request(doc, old):
     doc.tipo_servico = old.tipo_servico if old and old.roteiro else item.titulo
     doc.periodicidade = item.frequencia
     contracted = doc.etapa in ("Contratada", "Em implantação", "Em execução")
+    if contracted and (not old or old.etapa not in ("Contratada", "Em implantação", "Em execução")):
+        from kalkulisto_br.pilot_store import check_execution
+
+        check_execution(doc)
     doc.respostas = json.dumps(
         answers_for(model, frappe.parse_json(doc.respostas or "{}"), contracted),
         ensure_ascii=False,
@@ -95,6 +99,9 @@ def validate_request(doc, old):
 def start(service, period=None):
     if not service.roteiro or service.etapa != "Em execução":
         return
+    from kalkulisto_br.pilot_store import check_execution
+
+    check_execution(service)
     if (
         service.periodicidade == "Mensal"
         and not period
