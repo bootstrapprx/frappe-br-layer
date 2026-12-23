@@ -7,7 +7,7 @@ from pathlib import Path
 import frappe
 
 from kalkulisto_br.pilot_store import load, record
-from kalkulisto_br.tests.test_pilot import command, payment, quote, authorize
+from kalkulisto_br.tests.test_pilot import authorize, command, payment, quote
 
 
 def main():
@@ -21,12 +21,12 @@ def main():
         for line in sys.stdin:
             data = json.loads(line)
             issuer = data["issuer"]
-            frappe.conf.kalkulisto_office = dict(
-                office_id=issuer,
-                site_name=site,
-                site_role="office",
-                pilot_simulator=True,
-            )
+            frappe.conf.kalkulisto_office = {
+                "office_id": issuer,
+                "site_name": site,
+                "site_role": "office",
+                "pilot_simulator": True,
+            }
             action = data["action"]
             base = {k: data[k] for k in ("payer", "request", "entity", "operation")}
             if action == "quote":

@@ -51,6 +51,7 @@ class Practice:
             and c["operation"]
             and c["evidence"]
         )
+        require(type(c["version"]) is int and c["version"] > 0)
         key = c["operation"]
         if key in self.receipts:
             original, result = self.receipts[key]
@@ -163,6 +164,10 @@ class Practice:
                 due=max(0, o["price"] - self.free(payer)),
             )
             return o["due"]
+        if action == "capacity_denied":
+            require(o["status"] == "pending" and c["decision"])
+            self.cancel(o)
+            return "return"
         if action == "bank":
             return self.bank(o, c)
         if action == "reserve":
@@ -279,9 +284,12 @@ class Practice:
             require((t["request"], t["amount"]) == (o["request"], value))
             return "duplicate"
         previous = sum(self.transfers[k]["amount"] for k in o["origins"])
-        self.transfers[ref] = dict(
-            request=o["request"], amount=value, return_due=value, funded=0
-        )
+        self.transfers[ref] = {
+            "request": o["request"],
+            "amount": value,
+            "return_due": value,
+            "funded": 0,
+        }
         o["origins"].append(ref)
         if o["status"] != "pending" or self.lifecycle(c["at"]) != "active":
             return "return"
@@ -303,15 +311,15 @@ class Practice:
             and sum(self.transfers[k]["amount"] for k in o["origins"]) >= due
         )
         if due:
-            self.lots[key] = dict(
-                payer=o["payer"],
-                paid=due,
-                available=due,
-                reserved=0,
-                consumed=0,
-                returned=0,
-                receivable=0,
-            )
+            self.lots[key] = {
+                "payer": o["payer"],
+                "paid": due,
+                "available": due,
+                "reserved": 0,
+                "consumed": 0,
+                "returned": 0,
+                "receivable": 0,
+            }
             remaining = due
             for ref in o["origins"]:
                 t = self.transfers[ref]
@@ -361,9 +369,13 @@ class Practice:
                 return "duplicate"
             for request, value in d["allocations"]:
                 target = self.orders[request]
-                require(target["status"] in ("reserved", "authorized"))
-                move(lot, "returned", "reserved", value)
-                target["allocations"][key] += value
+                if target["status"] == "cancelled":
+                    # Expiry or monthly conversion released this reservation while frozen.
+                    move(lot, "returned", "available", value)
+                else:
+                    require(target["status"] in ("reserved", "authorized"))
+                    move(lot, "returned", "reserved", value)
+                    target["allocations"][key] += value
             if d["free"]:
                 move(lot, "returned", "available", d["free"])
             lot["receivable"] -= d["debt"]
@@ -393,14 +405,14 @@ class Practice:
                 remaining -= part
         require(remaining <= lot["consumed"] - lot["receivable"])
         lot["receivable"] += remaining
-        self.cases[case] = dict(
-            lot=key,
-            amount=value,
-            free=free,
-            allocations=allocations,
-            debt=remaining,
-            won=False,
-        )
+        self.cases[case] = {
+            "lot": key,
+            "amount": value,
+            "free": free,
+            "allocations": allocations,
+            "debt": remaining,
+            "won": False,
+        }
         return remaining
 
     def reconcile(self, payer, ledger, final=False):
@@ -413,3 +425,52 @@ class Practice:
             expected[o["request"]] = sum(o["allocations"].values()) - delta
         require(expected == ledger)
         return sum(expected.values())
+
+
+def review_close(practice, payer, snapshot, policy, at):
+    """Compare independently supplied extracts. No journal entries are posted."""
+    require(policy["approved_by"] and policy["version"] and policy["effective"] <= at)
+    require(
+        policy["issuer"] == practice.issuer == snapshot["issuer"]
+        and snapshot["payer"] == payer
+    )
+    require(snapshot["currency"] == "BRL" and snapshot["policy"] == policy["version"])
+    exceptions = []
+    bank = {}
+    for ref, t in practice.transfers.items():
+        order = practice.orders[t["request"]]
+        if order["payer"] != payer:
+            continue
+        bank[ref] = t["amount"]
+        if t["return_due"]:
+            exceptions.append(("return", ref))
+        if not snapshot["tax_review"].get(ref):
+            exceptions.append(("tax", ref))
+    if bank != snapshot["bank"]:
+        exceptions.append(("bank", payer))
+    postings = {}
+    seen = set()
+    for entry in snapshot["postings"]:
+        ref = entry["reference"]
+        if ref in seen or entry["account"] != policy["liability_account"]:
+            exceptions.append(("posting", ref))
+            continue
+        seen.add(ref)
+        scope = entry["scope"]
+        require(type(entry["gross"]) is int)
+        postings[scope] = postings.get(scope, 0) + entry["gross"]
+    try:
+        practice.reconcile(payer, postings)
+    except ValueError:
+        exceptions.append(("liability", payer))
+    for key, order in practice.orders.items():
+        if order["payer"] != payer:
+            continue
+        if snapshot["performance"].get(key) != order["recognized"]:
+            exceptions.append(("performance", key))
+        if order.get("reversals"):
+            exceptions.append(("reversal", key))
+    for case, d in practice.cases.items():
+        if not d["won"] and practice.lots[d["lot"]]["payer"] == payer:
+            exceptions.append(("dispute", case))
+    return exceptions

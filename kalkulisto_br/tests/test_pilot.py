@@ -1,12 +1,12 @@
+from copy import deepcopy
 from unittest import TestCase
 from uuid import uuid4
-from copy import deepcopy
 
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from kalkulisto_br.pilot import Practice, DAY
 from kalkulisto_br import pilot_store
+from kalkulisto_br.pilot import DAY, Practice
 
 
 def command(action, request="A", entity="one", **data):
@@ -193,12 +193,12 @@ class TestRules(TestCase):
 class TestPilotJournal(IntegrationTestCase):
     def test_replay(self):
         issuer = str(uuid4())
-        conf = dict(
-            office_id=issuer,
-            site_name=frappe.local.site,
-            site_role="office",
-            pilot_simulator=True,
-        )
+        conf = {
+            "office_id": issuer,
+            "site_name": frappe.local.site,
+            "site_role": "office",
+            "pilot_simulator": True,
+        }
         previous = frappe.conf.get("kalkulisto_office")
         frappe.conf.kalkulisto_office = conf
         self.addCleanup(frappe.conf.update, {"kalkulisto_office": previous})
@@ -242,22 +242,22 @@ class TestCommercialWorkflow(IntegrationTestCase):
         issuer, payer = str(uuid4()), str(uuid4())
         previous = frappe.conf.get("kalkulisto_office")
         self.addCleanup(frappe.conf.update, {"kalkulisto_office": previous})
-        frappe.conf.kalkulisto_office = dict(
-            office_id=issuer,
-            site_name=frappe.local.site,
-            site_role="office",
-            pilot_simulator=True,
-        )
+        frappe.conf.kalkulisto_office = {
+            "office_id": issuer,
+            "site_name": frappe.local.site,
+            "site_role": "office",
+            "pilot_simulator": True,
+        }
         client = frappe.get_doc(
-            dict(
-                doctype="Customer",
-                customer_name="Synthetic " + issuer,
-                customer_type="Individual",
-                customer_group=frappe.db.get_value(
+            {
+                "doctype": "Customer",
+                "customer_name": "Synthetic " + issuer,
+                "customer_type": "Individual",
+                "customer_group": frappe.db.get_value(
                     "Customer Group", {"is_group": 0}, "name"
                 ),
-                territory=frappe.db.get_value("Territory", {"is_group": 0}, "name"),
-            )
+                "territory": frappe.db.get_value("Territory", {"is_group": 0}, "name"),
+            }
         ).insert()
         for monthly in [False, True]:
             item = next(
@@ -277,7 +277,11 @@ class TestCommercialWorkflow(IntegrationTestCase):
             doc.save()
             self.assertRaises(frappe.PermissionError, pilot_review, doc.name)
             self.assertRaises(frappe.PermissionError, pilot_store.check_execution, doc)
-            base = dict(payer=payer, request=doc.portal_pedido, service=doc.servico)
+            base = {
+                "payer": payer,
+                "request": doc.portal_pedido,
+                "service": doc.servico,
+            }
             if not monthly:
                 for c in full()[:3]:
                     pilot_store.record(c | base)
@@ -330,3 +334,77 @@ class TestContinuity(TestCase):
             | {"at": 100 + 40 * DAY}
         )
         self.assertEqual(p.lots["A"]["consumed"], 2000)
+
+
+class TestIndependentReview(TestCase):
+    def test_shared_free_funds_and_independent_postings(self):
+        from kalkulisto_br.pilot import review_close
+
+        p = Practice("office")
+        p.apply(quote(price=10000))
+        for c in [
+            command("accept"),
+            command("hold", capacity="slot"),
+            payment(10000),
+            command("reserve", capacity="confirmed", mandate=True),
+            command("cancel"),
+        ]:
+            p.apply(c)
+        for key, price in (("B", 3000), ("C", 5000)):
+            p.apply(quote(key, price=price))
+            p.apply(command("accept", key))
+            self.assertEqual(p.apply(command("hold", key, capacity="slot")), 0)
+            p.apply(command("reserve", key, capacity="confirmed", mandate=True))
+        p.apply(authorize() | {"request": "B"})
+        p.apply(command("progress", "B", gross=1000, policy="approved-v1"))
+        policy = {
+            "approved_by": "synthetic-accountant",
+            "version": 1,
+            "effective": 1,
+            "issuer": "office",
+            "liability_account": "fixture",
+        }
+        snapshot = {
+            "issuer": "office",
+            "payer": "payer",
+            "currency": "BRL",
+            "policy": 1,
+            "bank": {"pix": 10000},
+            "tax_review": {"pix": "fixture"},
+            "performance": {"A": 0, "B": 1000, "C": 0},
+            "postings": [
+                {"reference": key, "scope": key, "account": "fixture", "gross": value}
+                for key, value in (("free", 2000), ("A", 0), ("B", 2000), ("C", 5000))
+            ],
+        }
+        self.assertEqual(review_close(p, "payer", snapshot, policy, 100), [])
+        snapshot["postings"][2]["gross"] -= 1
+        self.assertEqual(
+            review_close(p, "payer", snapshot, policy, 100), [("liability", "payer")]
+        )
+        p.apply(command("dispute", case="MED", assessment="reviewed", amount=7500))
+        self.assertEqual(p.cases["MED"]["allocations"], [("C", 5000), ("B", 500)])
+        self.assertEqual(p.orders["B"]["consumed"], 0)
+        p.apply(command("won", case="MED"))
+        self.assertEqual(p.free("payer"), 2000)
+        self.assertEqual(p.orders["B"]["allocations"], {"A": 3000})
+        self.assertEqual(p.orders["C"]["allocations"], {"A": 5000})
+
+    def test_conversion_during_freeze_and_late_capacity_refusal(self):
+        p = Practice("office")
+        for c in full()[:5]:
+            p.apply(c)
+        p.apply(command("dispute", case="MED", assessment="reviewed", amount=3000))
+        p.apply(
+            command("monthly", "contract", mandate=True, coverage=True, approved=True)
+        )
+        p.apply(command("won", case="MED"))
+        self.assertEqual(p.free("payer"), 4990)
+        self.assertEqual(p.lots["A"]["reserved"], 0)
+        p = Practice("office")
+        for c in full()[:3]:
+            p.apply(c)
+        p.apply(payment(4990) | {"at": 2 * DAY, "revalidated": True})
+        p.apply(command("capacity_denied", decision="full") | {"at": 2 * DAY})
+        self.assertFalse(p.lots)
+        self.assertEqual(p.transfers["pix"]["return_due"], 4990)

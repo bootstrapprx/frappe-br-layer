@@ -23,9 +23,8 @@ def config():
 
 
 def load(issuer, lock=False):
-    if lock:
-        if not frappe.db.sql("SELECT id FROM g1_mutex WHERE id=1 FOR UPDATE"):
-            raise frappe.ValidationError
+    if lock and not frappe.db.sql("SELECT id FROM g1_mutex WHERE id=1 FOR UPDATE"):
+        raise frappe.ValidationError
     practice = Practice(issuer)
     rows = frappe.db.sql(
         "SELECT command_json,result_json FROM g1_journal WHERE issuer=%s ORDER BY seq"
@@ -93,18 +92,18 @@ def portal_orders(payer, entities, actor, command):
             raise frappe.PermissionError
         try:
             record(
-                dict(
-                    action="accept"
+                {
+                    "action": "accept"
                     if command["action"] == "accept"
                     else "request_refund",
-                    request=command["request"],
-                    payer=payer,
-                    entity=command["entity"],
-                    version=command["version"],
-                    operation=command["operation"],
-                    actor=actor,
-                    evidence=command["correlation"],
-                )
+                    "request": command["request"],
+                    "payer": payer,
+                    "entity": command["entity"],
+                    "version": command["version"],
+                    "operation": command["operation"],
+                    "actor": actor,
+                    "evidence": command["correlation"],
+                }
             )
         except (ValueError, KeyError):
             raise frappe.ValidationError("Proposta indisponível.")
@@ -147,7 +146,7 @@ def portal_orders(payer, entities, actor, command):
                 "refundRequested": bool(o.get("refund_requested")),
                 "refundable": practice.lots.get(key, {}).get("available", 0),
                 "milestones": [
-                    dict(label=k, amount=v, delivered=k in o["delivered"])
+                    {"label": k, "amount": v, "delivered": k in o["delivered"]}
                     for k, v in o["milestones"].items()
                 ],
             }
