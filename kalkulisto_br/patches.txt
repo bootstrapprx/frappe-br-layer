@@ -2,3 +2,4 @@
 
 [post_model_sync]
 kalkulisto_br.patches.office_stages
+kalkulisto_br.patches.pilot
