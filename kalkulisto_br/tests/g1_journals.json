@@ -1,0 +1,336 @@
+{
+  "progress": [
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "progress-0",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "quote",
+        "request": "A",
+        "entity": "one",
+        "scope": "returns",
+        "terms": "fixture",
+        "crc": "fixture",
+        "supplier": "office",
+        "professional": "accountant",
+        "beneficiary": "office",
+        "service": "pf-irpf",
+        "price": 4990,
+        "milestones": {
+          "first": 2000,
+          "last": 2990
+        }
+      },
+      "quoted"
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "progress-1",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "accept",
+        "request": "A",
+        "entity": "one"
+      },
+      "pending"
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "progress-2",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "hold",
+        "request": "A",
+        "entity": "one",
+        "capacity": "hold"
+      },
+      4990
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "progress-3",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "bank",
+        "request": "A",
+        "entity": "one",
+        "transfer": "pix",
+        "amount": 4990,
+        "bank_evidence": "bank",
+        "approved": true,
+        "beneficiary": "office"
+      },
+      "complete"
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "progress-4",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "reserve",
+        "request": "A",
+        "entity": "one",
+        "capacity": "confirmed",
+        "mandate": true
+      },
+      "reserved"
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "progress-5",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "authorize",
+        "request": "A",
+        "entity": "one",
+        "approved": true,
+        "ready": true,
+        "mandate": true,
+        "coverage": true
+      },
+      "authorized"
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "progress-6",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "progress",
+        "request": "A",
+        "entity": "one",
+        "gross": 2000,
+        "policy": "approved"
+      },
+      2000
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "progress-7",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "cancel",
+        "request": "A",
+        "entity": "one"
+      },
+      0
+    ]
+  ],
+  "delivery": [
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "delivery-0",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "quote",
+        "request": "A",
+        "entity": "one",
+        "scope": "returns",
+        "terms": "fixture",
+        "crc": "fixture",
+        "supplier": "office",
+        "professional": "accountant",
+        "beneficiary": "office",
+        "service": "pf-irpf",
+        "price": 4990,
+        "milestones": {
+          "first": 2000,
+          "last": 2990
+        }
+      },
+      "quoted"
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "delivery-1",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "accept",
+        "request": "A",
+        "entity": "one"
+      },
+      "pending"
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "delivery-2",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "hold",
+        "request": "A",
+        "entity": "one",
+        "capacity": "hold"
+      },
+      4990
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "delivery-3",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "bank",
+        "request": "A",
+        "entity": "one",
+        "transfer": "pix",
+        "amount": 4990,
+        "bank_evidence": "bank",
+        "approved": true,
+        "beneficiary": "office"
+      },
+      "complete"
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "delivery-4",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "reserve",
+        "request": "A",
+        "entity": "one",
+        "capacity": "confirmed",
+        "mandate": true
+      },
+      "reserved"
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "delivery-5",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "authorize",
+        "request": "A",
+        "entity": "one",
+        "approved": true,
+        "ready": true,
+        "mandate": true,
+        "coverage": true
+      },
+      "authorized"
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "delivery-6",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "deliver",
+        "request": "A",
+        "entity": "one",
+        "milestone": "first",
+        "approved": true
+      },
+      2000
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "delivery-7",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "deliver",
+        "request": "A",
+        "entity": "one",
+        "milestone": "last",
+        "approved": true
+      },
+      2990
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "delivery-8",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "reverse_delivery",
+        "request": "A",
+        "entity": "one",
+        "approved": true,
+        "milestone": "first",
+        "original": "fixture"
+      },
+      2000
+    ],
+    [
+      {
+        "issuer": "office",
+        "actor": "synthetic",
+        "payer": "payer",
+        "operation": "delivery-9",
+        "version": 1,
+        "at": 100,
+        "evidence": "fixture",
+        "action": "reverse_delivery",
+        "request": "A",
+        "entity": "one",
+        "approved": true,
+        "milestone": "last",
+        "original": "fixture"
+      },
+      2990
+    ]
+  ]
+}

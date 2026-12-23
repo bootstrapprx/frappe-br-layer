@@ -6,8 +6,10 @@ import frappe
 
 def after_install():
     from kalkulisto_br.patches.pilot import execute
+    from kalkulisto_br.patches.pilot_delivery import execute as delivery_schema
 
     execute()
+    delivery_schema()
     setup_dir = Path(__file__).parent / "setup"
     roles_file = setup_dir / "roles.json"
     if roles_file.exists():
@@ -30,4 +32,5 @@ def after_install():
             frappe.get_doc(field).insert(ignore_permissions=True)
     frappe.clear_cache()
     from kalkulisto_br.office_catalog import seed
+
     seed()

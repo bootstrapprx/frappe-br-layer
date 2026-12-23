@@ -1,29 +1,14 @@
-from base64 import b64encode
-from io import BytesIO
 from unittest.mock import patch
 from uuid import uuid4
 
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import today
-from pypdf import PdfWriter
 
 from kalkulisto_br import office_portal as portal
-from kalkulisto_br.office import REQUEST, open_monthly_competences
-from kalkulisto_br.office_catalog import ROUTES, RUN, TEMPLATE, catalog, seed
-from kalkulisto_br.office_desk import operations, update_rows
-from kalkulisto_br.office_workflow import change
-
-
-def _pdf():
-    pdf = PdfWriter()
-    pdf.add_blank_page(width=100, height=100)
-    stream = BytesIO()
-    pdf.write(stream)
-    return b64encode(stream.getvalue()).decode()
-
-
-PDF = _pdf()
+from kalkulisto_br.office import REQUEST
+from kalkulisto_br.office_catalog import ROUTES, TEMPLATE, catalog, seed
+from kalkulisto_br.office_desk import update_rows
 
 
 def answers(item):
@@ -58,14 +43,9 @@ def row(doc):
     return [{"name": doc.name, "modified": str(doc.modified)}]
 
 
-def act(run, action, **kwargs):
-    change(row(run), action, **kwargs)
-    run.reload()
-
-
 class TestOfficeWorkflow(IntegrationTestCase):
     @patch.object(portal, "attest_office_site")
-    def test_catalog_and_delivery(self, _):
+    def test_catalog_and_execution_requires_pilot_authorization(self, _):
         seed()
         items = catalog()["services"]
         self.assertTrue(len(items) >= 11)
@@ -84,6 +64,12 @@ class TestOfficeWorkflow(IntegrationTestCase):
                 "territory": territory[0] if territory else None,
             }
         ).insert()
+        previous = frappe.conf.get("kalkulisto_office")
+        frappe.conf.kalkulisto_office = {
+            **(previous or {}),
+            "pilot_simulator": True,
+        }
+        self.addCleanup(frappe.conf.update, {"kalkulisto_office": previous})
         for item in items:
             if item["code"] not in ROUTES:
                 continue
@@ -94,7 +80,7 @@ class TestOfficeWorkflow(IntegrationTestCase):
             if code == "pf-irpf":
                 doc.exercicio = 2026
             doc.save()
-            with self.assertRaises(frappe.ValidationError):
+            with self.assertRaises(frappe.PermissionError):
                 update_rows(row(doc), "stage", value="Contratada")
             args = (
                 account,
@@ -110,110 +96,8 @@ class TestOfficeWorkflow(IntegrationTestCase):
             portal.prepare_services(*args)
             doc.reload()
             self.assertTrue(doc.aceite)
-            update_rows(row(doc), "activate", value="ok")
-            if item["frequencyHint"] == "monthly":
-                open_monthly_competences()
-                open_monthly_competences()
-            rows = operations(doc.name)
-            self.assertEqual(len(rows), 1)
-            run = frappe.get_doc(RUN, rows[0]["name"])
-            self.assertEqual(
-                portal.list_service_competences(str(uuid4()), ["*"])["items"], []
-            )
-            self.assertEqual(
-                portal.list_service_competences(account, ["unknown"])["items"], []
-            )
-            if code == "pj-folha-pagamento":
-                self.assertEqual(
-                    portal.list_service_competences(account, ["*"])["items"], []
-                )
-            for d in list(run.exigencias):
-                with self.assertRaises(frappe.ValidationError):
-                    act(run, "complete", note="Sem documento")
-                portal.register_document_version(
-                    account,
-                    ["*"],
-                    True,
-                    run.name,
-                    str(run.modified),
-                    d.name,
-                    PDF,
-                    "Ana",
-                )
-                run.reload()
-                act(run, "accept", value=d.name)
-            if code == "indeciso-orientacao":
-                while run.estado == "Em andamento":
-                    act(run, "complete", note="Análise")
-                act(
-                    run,
-                    "complete",
-                    note="Revisão",
-                    value="Profissional único",
-                    request_preview=1,
-                )
-                self.assertEqual(run.estado, "Prévia")
-                act(run, "preview", content=PDF)
-                act(run, "external", note="Aceite recebido", content=PDF)
-            for step in [t for t in run.tarefas if not t.conclusao]:
-                if step.tipo == "Prévia":
-                    act(run, "preview", content=PDF)
-                    portal.submit_preview_decision(
-                        account,
-                        ["*"],
-                        True,
-                        run.name,
-                        str(run.modified),
-                        1,
-                        False,
-                        "Revisar",
-                        "Ana",
-                    )
-                    run.reload()
-                    self.assertEqual(run.estado, "Revisão")
-                    act(run, "complete", note="Ajustado", value="Único profissional")
-                    act(run, "preview", content=PDF)
-                    with self.assertRaises(frappe.ValidationError):
-                        portal.submit_preview_decision(
-                            account,
-                            ["*"],
-                            True,
-                            run.name,
-                            str(run.modified),
-                            1,
-                            True,
-                            "",
-                            "Ana",
-                        )
-                    portal.submit_preview_decision(
-                        account,
-                        ["*"],
-                        True,
-                        run.name,
-                        str(run.modified),
-                        2,
-                        True,
-                        "",
-                        "Ana",
-                    )
-                    run.reload()
-                else:
-                    if step.tipo == "Revisão":
-                        with self.assertRaises(frappe.ValidationError):
-                            act(run, "complete", note="Sem justificativa")
-                    act(
-                        run,
-                        "complete",
-                        note="Conferido",
-                        value="Profissional único",
-                        content=PDF if step.tipo == "Entrega" else "",
-                    )
-            self.assertEqual(run.estado, "Concluída")
-            self.assertEqual(
-                portal.workflow_pdf(account, ["*"], True, run.name)["content"], PDF
-            )
-            self.assertEqual(doc.reload().etapa, "Em execução")
-            self.assertEqual(run.roteiro, doc.roteiro)
+            with self.assertRaises(frappe.PermissionError):
+                update_rows(row(doc), "activate", value="ok")
 
     @patch.object(portal, "attest_office_site")
     def test_versions_pin_triage_and_prevent_silent_replacement(self, _):
