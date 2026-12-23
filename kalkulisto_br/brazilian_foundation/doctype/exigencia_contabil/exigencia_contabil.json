@@ -1,0 +1,40 @@
+{
+ "doctype": "DocType",
+ "name": "Exigencia Contabil",
+ "module": "Brazilian Foundation",
+ "engine": "InnoDB",
+ "istable": 1,
+ "permissions": [],
+ "fields": [
+  {
+   "fieldname": "titulo",
+   "label": "Documento",
+   "fieldtype": "Data",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "estado",
+   "label": "Situação",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "options": "Pendente\nRecebido\nAceito\nDevolvido"
+  },
+  {
+   "fieldname": "arquivo",
+   "label": "Arquivo privado",
+   "fieldtype": "Attach"
+  },
+  {
+   "fieldname": "motivo",
+   "label": "Orientação ao cliente",
+   "fieldtype": "Small Text"
+  }
+ ],
+ "field_order": [
+  "titulo",
+  "estado",
+  "arquivo",
+  "motivo"
+ ],
+ "modified": "2026-12-23 15:00:00.000000"
+}

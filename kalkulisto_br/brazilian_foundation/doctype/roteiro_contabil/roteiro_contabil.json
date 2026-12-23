@@ -1,0 +1,73 @@
+{
+ "doctype": "DocType",
+ "name": "Roteiro Contabil",
+ "module": "Brazilian Foundation",
+ "engine": "InnoDB",
+ "istable": 0,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1
+  },
+  {
+   "role": "Kalkulisto Contador",
+   "read": 1
+  },
+  {
+   "role": "BR Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1
+  }
+ ],
+ "fields": [
+  {
+   "fieldname": "servico",
+   "label": "Serviço",
+   "fieldtype": "Link",
+   "reqd": 1,
+   "in_list_view": 1,
+   "options": "Servico do Escritorio"
+  },
+  {
+   "fieldname": "versao",
+   "label": "Versão",
+   "fieldtype": "Int",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "documentos",
+   "label": "Documentos solicitados, um por linha",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "etapas",
+   "label": "Etapas obrigatórias",
+   "fieldtype": "Table",
+   "options": "Etapa de Roteiro"
+  },
+  {
+   "fieldname": "perguntas",
+   "label": "Perguntas de triagem",
+   "fieldtype": "Code",
+   "reqd": 1,
+   "options": "JSON"
+  }
+ ],
+ "autoname": "format:{servico}-v{versao}",
+ "is_submittable": 1,
+ "track_changes": 1,
+ "field_order": [
+  "servico",
+  "versao",
+  "documentos",
+  "etapas",
+  "perguntas"
+ ],
+ "modified": "2026-12-23 15:00:00.000000"
+}

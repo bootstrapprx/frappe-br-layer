@@ -1,0 +1,72 @@
+{
+ "doctype": "DocType",
+ "name": "Tarefa de Execucao",
+ "module": "Brazilian Foundation",
+ "engine": "InnoDB",
+ "istable": 1,
+ "permissions": [],
+ "fields": [
+  {
+   "fieldname": "titulo",
+   "label": "Etapa",
+   "fieldtype": "Data",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tipo",
+   "label": "Ação",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "instrucao",
+   "label": "Evidência esperada",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "dias",
+   "label": "Prazo interno",
+   "fieldtype": "Int"
+  },
+  {
+   "fieldname": "responsavel",
+   "label": "Responsável",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "prazo",
+   "label": "Prazo",
+   "fieldtype": "Date",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "evidencia",
+   "label": "Registro da execução",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "conclusao",
+   "label": "Conclusão",
+   "fieldtype": "Datetime",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "autor",
+   "label": "Autor",
+   "fieldtype": "Data"
+  }
+ ],
+ "field_order": [
+  "titulo",
+  "tipo",
+  "instrucao",
+  "dias",
+  "responsavel",
+  "prazo",
+  "evidencia",
+  "conclusao",
+  "autor"
+ ],
+ "modified": "2026-12-23 15:00:00.000000"
+}

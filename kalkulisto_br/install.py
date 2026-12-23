@@ -26,3 +26,5 @@ def after_install():
                 continue
             frappe.get_doc(field).insert(ignore_permissions=True)
     frappe.clear_cache()
+    from kalkulisto_br.office_catalog import seed
+    seed()

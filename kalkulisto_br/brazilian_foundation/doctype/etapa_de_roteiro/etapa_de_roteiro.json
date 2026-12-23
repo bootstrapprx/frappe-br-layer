@@ -1,0 +1,45 @@
+{
+ "doctype": "DocType",
+ "name": "Etapa de Roteiro",
+ "module": "Brazilian Foundation",
+ "engine": "InnoDB",
+ "istable": 1,
+ "permissions": [],
+ "fields": [
+  {
+   "fieldname": "titulo",
+   "label": "Etapa",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tipo",
+   "label": "Ação",
+   "fieldtype": "Select",
+   "reqd": 1,
+   "in_list_view": 1,
+   "options": "Trabalho\nRevisão\nPrévia\nEntrega"
+  },
+  {
+   "fieldname": "dias",
+   "label": "Prazo interno em dias corridos",
+   "fieldtype": "Int",
+   "non_negative": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "instrucao",
+   "label": "Evidência esperada",
+   "fieldtype": "Small Text",
+   "reqd": 1
+  }
+ ],
+ "field_order": [
+  "titulo",
+  "tipo",
+  "dias",
+  "instrucao"
+ ],
+ "modified": "2026-12-23 15:00:00.000000"
+}

@@ -116,13 +116,16 @@ class OfficeTests(unittest.TestCase):
         fm_mod = ModuleType("frappe.utils.file_manager")
         fm_mod.save_file = Mock()
 
-        sys.modules.pop("kalkulisto_br.office_portal", None)
-        with patch.dict(sys.modules, {
+        import importlib
+
+        import kalkulisto_br
+        with patch.object(kalkulisto_br, "office_portal", create=True), patch.dict(sys.modules, {
             "frappe": frappe_mod,
             "frappe.utils": utils_mod,
             "frappe.utils.file_manager": fm_mod,
         }):
-            from kalkulisto_br import office_portal
+            sys.modules.pop("kalkulisto_br.office_portal", None)
+            office_portal = importlib.import_module("kalkulisto_br.office_portal")
 
             ident = office_portal.identity(
                 office_conf["office_id"], office_conf["site_id"], "commercial"

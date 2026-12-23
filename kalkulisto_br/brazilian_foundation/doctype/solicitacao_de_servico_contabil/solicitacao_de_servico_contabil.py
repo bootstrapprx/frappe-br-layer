@@ -3,6 +3,7 @@ from frappe.model.document import Document
 from frappe.utils import today
 
 from kalkulisto_br.office_lifecycle import (
+    INTERNAL_CHANGE,
     TEAM,
     legacy_stage,
     service_status,
@@ -15,7 +16,7 @@ class SolicitacaodeServicoContabil(Document):
         old = self.get_doc_before_save()
         previous = (old.etapa or legacy_stage(old.estado)) if old else "Recebida"
         self.etapa = self.etapa or previous
-        if not TEAM.intersection(frappe.get_roles()):
+        if self.flags.from_office_bridge is not INTERNAL_CHANGE and not TEAM.intersection(frappe.get_roles()):
             if old or self.etapa != "Recebida" or self.estado not in (None, "", "Recebida"):
                 frappe.throw("Operação restrita ao escritório.", frappe.PermissionError)
             for field in self.meta.fields:
@@ -50,4 +51,10 @@ class SolicitacaodeServicoContabil(Document):
             frappe.throw(str(error))
         if self.etapa not in ("Suspensa", "Encerrada"):
             self.motivo = None
+        from kalkulisto_br.office_workflow import validate_request
+        validate_request(self, old)
         self.estado = service_status(self.etapa)
+
+    def on_update(self):
+        from kalkulisto_br.office_workflow import start
+        start(self)

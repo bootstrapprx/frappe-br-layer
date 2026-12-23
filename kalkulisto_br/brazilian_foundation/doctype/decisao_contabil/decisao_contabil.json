@@ -1,0 +1,52 @@
+{
+ "doctype": "DocType",
+ "name": "Decisao Contabil",
+ "module": "Brazilian Foundation",
+ "engine": "InnoDB",
+ "istable": 1,
+ "permissions": [],
+ "fields": [
+  {
+   "fieldname": "acao",
+   "label": "Evento",
+   "fieldtype": "Data",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "autor",
+   "label": "Autor",
+   "fieldtype": "Data",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "data",
+   "label": "Data",
+   "fieldtype": "Datetime",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "detalhe",
+   "label": "Observação",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "versao",
+   "label": "Versão",
+   "fieldtype": "Int"
+  },
+  {
+   "fieldname": "arquivo",
+   "label": "Documento",
+   "fieldtype": "Attach"
+  }
+ ],
+ "field_order": [
+  "acao",
+  "autor",
+  "data",
+  "detalhe",
+  "versao",
+  "arquivo"
+ ],
+ "modified": "2026-12-23 15:00:00.000000"
+}

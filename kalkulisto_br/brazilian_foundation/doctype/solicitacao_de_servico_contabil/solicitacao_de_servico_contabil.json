@@ -9,6 +9,18 @@
  "field_order": [
   "empresa",
   "atendimento",
+  "servico",
+  "roteiro",
+  "triagem",
+  "respostas",
+  "exercicio",
+  "comprovante",
+  "aceite",
+  "pj_constituida",
+  "prioridade",
+  "portal_conta",
+  "portal_pedido",
+  "item_proposta",
   "etapa",
   "tipo_servico",
   "cliente",
@@ -29,9 +41,9 @@
  "fields": [
   {
    "fieldname": "empresa",
-   "label": "Empresa",
+   "label": "Pessoa ou empresa",
    "fieldtype": "Data",
-   "reqd": 1,
+   "reqd": 0,
    "in_list_view": 1,
    "in_standard_filter": 1
   },
@@ -39,6 +51,94 @@
    "fieldname": "atendimento",
    "label": "Atendimento",
    "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "servico",
+   "label": "Serviço",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "options": "Servico do Escritorio",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "roteiro",
+   "label": "Roteiro publicado",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Roteiro Contabil",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "triagem",
+   "label": "Triagem",
+   "fieldtype": "HTML",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "respostas",
+   "label": "Respostas",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "exercicio",
+   "label": "Exercício do IRPF",
+   "fieldtype": "Int",
+   "depends_on": "eval:doc.servico=='pf-irpf'",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "comprovante",
+   "label": "Comprovante externo de contratação",
+   "fieldtype": "Attach",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "aceite",
+   "label": "Aceite digital",
+   "fieldtype": "Small Text",
+   "read_only": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "pj_constituida",
+   "label": "Cliente PJ constituído e conferido",
+   "fieldtype": "Link",
+   "depends_on": "eval:doc.servico=='emp-abertura-empresa'",
+   "options": "Customer",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "prioridade",
+   "label": "Prioridade",
+   "fieldtype": "Select",
+   "default": "Normal",
+   "options": "Normal\nAlta\nUrgente",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "portal_conta",
+   "label": "Conta do portal",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "portal_pedido",
+   "label": "Pedido do portal",
+   "fieldtype": "Data",
+   "unique": 1,
+   "hidden": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "item_proposta",
+   "label": "Item da proposta",
+   "fieldtype": "Data",
+   "unique": 1,
+   "hidden": 1,
+   "permlevel": 1
   },
   {
    "fieldname": "etapa",
@@ -52,11 +152,13 @@
   },
   {
    "fieldname": "tipo_servico",
-   "label": "Serviço",
+   "label": "Descrição do serviço",
    "fieldtype": "Data",
    "permlevel": 1,
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "read_only": 1,
+   "depends_on": "eval:!doc.servico && !!doc.tipo_servico"
   },
   {
    "fieldname": "cliente",
@@ -143,9 +245,9 @@
   },
   {
    "fieldname": "descricao",
-   "label": "Serviço solicitado",
+   "label": "Observações",
    "fieldtype": "Small Text",
-   "reqd": 1
+   "reqd": 0
   },
   {
    "fieldname": "estado",
@@ -189,13 +291,17 @@
    "write": 1
   }
  ],
- "modified": "2026-12-22 18:00:00.000000",
+ "modified": "2026-12-23 15:00:00.000000",
  "sort_field": "modified",
  "sort_order": "DESC",
  "search_fields": "empresa,solicitante,cliente,tipo_servico",
  "links": [
   {
    "link_doctype": "Competencia de Atendimento Contabil",
+   "link_fieldname": "solicitacao"
+  },
+  {
+   "link_doctype": "Execucao Contabil",
    "link_fieldname": "solicitacao"
   }
  ]

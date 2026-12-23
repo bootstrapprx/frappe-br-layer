@@ -1,0 +1,424 @@
+{
+  "version": "2026-12",
+  "source": "fallback",
+  "audiences": [
+    {
+      "id": "pf",
+      "title": "Pessoa física",
+      "subtitle": "Declaração de IRPF, pendências e regularização perante a Receita Federal.",
+      "badge": "CPF"
+    },
+    {
+      "id": "empreendedor",
+      "title": "Empreendedor",
+      "subtitle": "Abertura de empresa e regularização empresarial desde o primeiro passo.",
+      "badge": "Novo negócio"
+    },
+    {
+      "id": "pj",
+      "title": "Pessoa jurídica",
+      "subtitle": "Regularização fiscal, apuração de tributos e folha de pagamento.",
+      "badge": "CNPJ"
+    },
+    {
+      "id": "indeciso",
+      "title": "Não sei por onde começar",
+      "subtitle": "Orientação inicial para identificar o enquadramento e os próximos passos.",
+      "badge": "Orientação"
+    }
+  ],
+  "services": [
+    {
+      "code": "pf-irpf",
+      "audience": "pf",
+      "title": "Declaração de IRPF",
+      "summary": "Elaboração, conferência de informes, revisão de deduções e transmissão da declaração anual.",
+      "frequencyHint": "once",
+      "requiresCompanyName": false,
+      "questions": [
+        {
+          "id": "irpf_year",
+          "label": "Ano-calendário ou situação da declaração",
+          "type": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "vigente",
+              "label": "Declaração do exercício vigente"
+            },
+            {
+              "value": "atrasada",
+              "label": "Declaração em atraso ou retificadora"
+            },
+            {
+              "value": "ambas",
+              "label": "Vigente e exercícios anteriores"
+            }
+          ]
+        },
+        {
+          "id": "income_sources",
+          "label": "Quais fontes de renda você possui?",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "Ex.: salário CLT, pró-labore, aluguel, investimentos, atividade autônoma"
+        },
+        {
+          "id": "has_dependents",
+          "label": "Possui dependentes, bens ou despesas médicas a declarar?",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "pf-regularizacao-rfb",
+      "audience": "pf",
+      "title": "Ajuste fiscal PF",
+      "summary": "Análise de malha fina, CPF pendente, omissão de declarações ou débitos fiscais.",
+      "frequencyHint": "once",
+      "requiresCompanyName": false,
+      "questions": [
+        {
+          "id": "rfb_issue",
+          "label": "Qual pendência foi identificada?",
+          "type": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "malha_fina",
+              "label": "Retenção em malha fina"
+            },
+            {
+              "value": "cpf_irregular",
+              "label": "CPF pendente de regularização"
+            },
+            {
+              "value": "debitos_darf",
+              "label": "Débitos ou parcelamento de DARF"
+            },
+            {
+              "value": "outro",
+              "label": "Outra notificação ou pendência"
+            }
+          ]
+        },
+        {
+          "id": "rfb_details",
+          "label": "Descreva o histórico e eventuais prazos recebidos",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "Informe o que consta no e-CAC ou intimação, sem incluir senhas."
+        }
+      ]
+    },
+    {
+      "code": "emp-abertura-empresa",
+      "audience": "empreendedor",
+      "title": "Abertura de empresa",
+      "summary": "Viabilidade, definição de CNAE e regime tributário, contrato social e emissão de CNPJ.",
+      "frequencyHint": "once",
+      "requiresCompanyName": false,
+      "questions": [
+        {
+          "id": "activity_description",
+          "label": "Qual será a atividade principal do negócio?",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "Ex.: consultoria de TI, clínica odontológica, comércio eletrônico"
+        },
+        {
+          "id": "city_state",
+          "label": "Cidade e UF onde a empresa será constituída",
+          "type": "text",
+          "required": true,
+          "placeholder": "Ex.: São Paulo / SP"
+        },
+        {
+          "id": "partners_count",
+          "label": "Quantidade prevista de sócios",
+          "type": "number",
+          "required": true,
+          "helpText": "Para empresário individual/SLU, informe 1."
+        },
+        {
+          "id": "monthly_accounting_after",
+          "label": "Deseja continuar com acompanhamento contábil mensal após a abertura?",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "emp-encerramento",
+      "audience": "empreendedor",
+      "title": "Encerramento empresarial",
+      "summary": "Conferência de pendências, distrato e acompanhamento das baixas.",
+      "frequencyHint": "once",
+      "requiresCompanyName": true,
+      "questions": [
+        {
+          "id": "last_activity",
+          "label": "Quando a empresa encerrou ou pretende encerrar as atividades?",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "employees",
+          "label": "A empresa ainda possui empregados?",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "emp-alteracoes",
+      "audience": "empreendedor",
+      "title": "Alterações empresariais",
+      "summary": "Mudanças de endereço, atividade, capital ou quadro societário.",
+      "frequencyHint": "once",
+      "requiresCompanyName": true,
+      "questions": [
+        {
+          "id": "changes",
+          "label": "O que precisa mudar no cadastro ou no contrato?",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "id": "location",
+          "label": "Em qual município e UF a empresa está registrada?",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "pj-contabilidade-mensal",
+      "audience": "pj",
+      "title": "Contabilidade mensal",
+      "summary": "Classificação, conciliação, fechamento e demonstrações contábeis.",
+      "frequencyHint": "monthly",
+      "requiresCompanyName": true,
+      "questions": [
+        {
+          "id": "start_period",
+          "label": "A partir de que mês deseja o acompanhamento?",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "accounts",
+          "label": "Quantas contas bancárias a empresa movimenta?",
+          "type": "number",
+          "required": true
+        },
+        {
+          "id": "migration",
+          "label": "Está mudando de contador?",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "emp-regularizacao",
+      "audience": "empreendedor",
+      "title": "Regularização empresarial",
+      "summary": "Desenquadramento de MEI, reativação e correção de pendências cadastrais.",
+      "frequencyHint": "once",
+      "requiresCompanyName": true,
+      "questions": [
+        {
+          "id": "regularization_goal",
+          "label": "O que precisa ser regularizado na empresa?",
+          "type": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "mei_para_me",
+              "label": "Migração de MEI para ME"
+            },
+            {
+              "value": "cnpj_inapto",
+              "label": "Reativação de CNPJ inapto ou omisso"
+            }
+          ]
+        },
+        {
+          "id": "regularization_notes",
+          "label": "Detalhes adicionais sobre a situação atual",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "pj-regularizacao-fiscal",
+      "audience": "pj",
+      "title": "Ajuste fiscal PJ",
+      "summary": "Levantamento de certidões negativas, declarações acessórias em atraso e parcelamentos.",
+      "frequencyHint": "once",
+      "requiresCompanyName": true,
+      "questions": [
+        {
+          "id": "tax_regime",
+          "label": "Regime tributário atual",
+          "type": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "simples",
+              "label": "Simples Nacional"
+            },
+            {
+              "value": "presumido",
+              "label": "Lucro Presumido"
+            },
+            {
+              "value": "real",
+              "label": "Lucro Real"
+            },
+            {
+              "value": "mei",
+              "label": "MEI"
+            },
+            {
+              "value": "nao_sei",
+              "label": "Não tenho certeza"
+            }
+          ]
+        },
+        {
+          "id": "fiscal_scope",
+          "label": "Quais pendências fiscais deseja resolver?",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    {
+      "code": "pj-apuracao-tributos",
+      "audience": "pj",
+      "title": "Apuração de tributos",
+      "summary": "Rotina mensal de escrituração fiscal, cálculo de impostos, entrega de obrigações e guias.",
+      "frequencyHint": "monthly",
+      "requiresCompanyName": true,
+      "questions": [
+        {
+          "id": "tax_regime",
+          "label": "Regime tributário da empresa",
+          "type": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "simples",
+              "label": "Simples Nacional"
+            },
+            {
+              "value": "presumido",
+              "label": "Lucro Presumido"
+            },
+            {
+              "value": "real",
+              "label": "Lucro Real"
+            },
+            {
+              "value": "nao_sei",
+              "label": "Preciso confirmar na análise"
+            }
+          ]
+        },
+        {
+          "id": "monthly_invoices_volume",
+          "label": "Média mensal de notas fiscais emitidas/recebidas",
+          "type": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "ate_20",
+              "label": "Até 20 notas/mês"
+            },
+            {
+              "value": "21_100",
+              "label": "De 21 a 100 notas/mês"
+            },
+            {
+              "value": "acima_100",
+              "label": "Acima de 100 notas/mês"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "pj-folha-pagamento",
+      "audience": "pj",
+      "title": "Folha de pagamento",
+      "summary": "Admissões, fechamento mensal da folha CLT, pró-labore, eSocial, FGTS, férias e rescisões.",
+      "frequencyHint": "monthly",
+      "requiresCompanyName": true,
+      "questions": [
+        {
+          "id": "employees_count",
+          "label": "Quantos empregados CLT ativos a empresa possui?",
+          "type": "number",
+          "required": true
+        },
+        {
+          "id": "pro_labore_count",
+          "label": "Quantos sócios retiram pró-labore?",
+          "type": "number",
+          "required": true
+        },
+        {
+          "id": "payroll_notes",
+          "label": "Há admissões, férias ou rescisões previstas para este mês?",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "indeciso-orientacao",
+      "audience": "indeciso",
+      "title": "Não sei por onde começar",
+      "summary": "Triagem guiada com um contador para entender seu momento e recomendar o plano adequado.",
+      "frequencyHint": "other",
+      "requiresCompanyName": false,
+      "questions": [
+        {
+          "id": "current_stage",
+          "label": "Qual frase descreve melhor seu momento hoje?",
+          "type": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "comecando_agora",
+              "label": "Vou começar a empreender e ainda não tenho CNPJ"
+            },
+            {
+              "value": "ja_tenho_cnpj",
+              "label": "Já tenho empresa aberta e preciso de organização contábil"
+            },
+            {
+              "value": "pessoa_fisica",
+              "label": "É uma demanda pessoal de CPF / IRPF"
+            },
+            {
+              "value": "migrando_contador",
+              "label": "Quero trocar de escritório contábil"
+            }
+          ]
+        },
+        {
+          "id": "main_goal",
+          "label": "O que você gostaria de resolver primeiro?",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "Conte brevemente sua necessidade principal."
+        }
+      ]
+    }
+  ]
+}

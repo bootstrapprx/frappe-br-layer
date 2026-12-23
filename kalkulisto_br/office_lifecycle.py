@@ -1,6 +1,9 @@
 """Regras comuns ao formulário, à carteira e à abertura de competências."""
 from datetime import date
 
+# A requisição HTTP não pode fabricar a identidade deste objeto.
+INTERNAL_CHANGE = object()
+
 STAGES = {
     "Recebida": ("Em negociação", "Contratada", "Encerrada"),
     "Em negociação": ("Contratada", "Encerrada"),

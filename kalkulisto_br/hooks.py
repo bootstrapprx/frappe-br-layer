@@ -37,3 +37,5 @@ doctype_js = {
     "Customer": "public/js/office_links.js",
     "Company": "public/js/office_links.js",
 }
+
+app_include_js = ["/assets/kalkulisto_br/js/office_workflow.js"]

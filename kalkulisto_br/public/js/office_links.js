@@ -12,7 +12,7 @@ if (!frappe.kalkulisto_office_links) {
 					frappe.set_route("List", request);
 				}, __("Escritório contábil"));
 				frm.add_custom_button(__("Nova solicitação"), () => {
-					frappe.new_doc(request, {
+					kalkulisto.office.newRequest({
 						[link]: frm.doc.name,
 						empresa: isCustomer ? frm.doc.customer_name : frm.doc.company_name,
 					});

@@ -31,7 +31,19 @@ Abra **Kalkulisto BR → Escritório contábil** ou acesse `/desk/escritorio-con
 
 Para distribuir a fila, selecione vários serviços ou competências e use **Atribuir**, **Definir prazo** ou **Alterar etapa**. Confira a seleção antes de confirmar. Se alguém tiver alterado um registro, atualize a carteira e refaça a seleção.
 
-Em sites existentes, a atualização pelo Karitas deve incluir a migração do site e a atualização dos assets. A migração preserva protocolos e competências, interpreta solicitações antigas aceitas como serviços em execução e deixa a confirmação de vínculos com o escritório. Confira a data de início dos serviços antigos para a rotina mensal. A carteira usa os registros do site atual, sem sincronização automática de etapas com outros sites ou com o portal web.
+Em sites existentes, a atualização pelo Karitas deve incluir a migração do site e a atualização dos assets. A migração preserva protocolos e competências, interpreta solicitações antigas aceitas como serviços em execução e deixa a confirmação de vínculos com o escritório. Confira a data de início dos serviços antigos para a rotina mensal. A carteira usa os registros do site comercial atual. O portal consulta as etapas publicadas pelo escritório com o vínculo da conta autenticada.
+
+### Catálogo e execução
+
+Em **Nova solicitação**, escolha o perfil, pesquise o serviço e preencha a triagem. Na ficha, confira o cliente, o responsável e o aceite. Para contratos externos, salve a solicitação antes de anexar o comprovante privado. Na abertura de empresa, mantenha a pessoa contratante e confirme o novo cadastro empresarial em **Cliente PJ constituído e conferido**. Na declaração do IRPF, informe o exercício antes de contratar.
+
+Ao aceitar um plano pelo portal, o titular autoriza a preparação dos itens. O escritório confere as respostas e os vínculos e usa **Ativar plano** na seleção de serviços. Uma triagem compatível em aberto na mesma conta é reaproveitada. Havendo mais de uma candidata, resolva a ambiguidade na carteira antes de sincronizar. Serviços antigos continuam disponíveis sem a criação automática de novos contratos.
+
+Em **Visão geral**, abra o cartão para conferir documentos e registrar evidências. **Minha fila**, **Pendências** e **Revisões** permitem distribuir tarefas. Use **Encaminhar à revisão** quando todas as tarefas selecionadas antecederem a revisão. O prazo interno inicial de cada etapa é de dois dias corridos. O contador registra o vencimento oficial separadamente.
+
+O contador registra o parecer da revisão. Se participou da execução, também justifica a autorrevisão. IRPF, abertura, alterações, encerramento e folha exigem prévia. Nos demais serviços, o revisor pode solicitá-la. Uma solicitação de ajustes reabre a revisão e invalida a prévia. A aprovação externa exige comprovante privado. A publicação do PDF final conclui a execução. Encerrar ou suspender o relacionamento é uma decisão separada do escritório.
+
+Em **Catálogo**, abra um roteiro publicado e use **Nova versão**. O papel System Manager ou BR Manager cria e envia o documento. O contador consulta o modelo publicado. As perguntas seguem a estrutura de `setup/service_catalog.json`. A versão fica vinculada à solicitação desde a triagem e acompanha as suas competências. Novas solicitações usam a versão mais recente. Os roteiros organizam e documentam o trabalho humano. Cálculos oficiais, transmissões e consultas externas dependem do operador.
 
 ## Ambiente e instalação
 

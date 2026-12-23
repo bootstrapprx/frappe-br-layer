@@ -27,7 +27,7 @@ def portfolio(period=None):
     common = ["name", "modified", "responsavel", "prazo", "estado", "empresa"]
     services = frappe.get_list(
         REQUEST, fields=common + [
-            "cliente", "empresa_contabil", "etapa", "tipo_servico", "periodicidade",
+            "cliente", "empresa_contabil", "etapa", "tipo_servico", "periodicidade", "servico", "prioridade", "item_proposta",
             "inicio_do_atendimento", "proxima_acao", "solicitante", "descricao",
         ],
         order_by="modified desc, name asc", limit_page_length=0,
@@ -62,7 +62,7 @@ def _selected(rows):
 
 
 def _open_period(service, period):
-    if service.etapa != "Em execução":
+    if service.etapa != "Em execução" or (service.roteiro and service.periodicidade != "Mensal"):
         frappe.throw("Abra competências somente para serviços em execução.")
     if not service.inicio_do_atendimento or period < str(service.inicio_do_atendimento)[:7]:
         frappe.throw("Confira o início do atendimento antes de abrir a competência.")
@@ -80,9 +80,9 @@ def _open_period(service, period):
 def update_rows(rows, action, kind="services", value=None, reason=None):
     _authorize()
     doctype = {"services": REQUEST, "periods": COMPETENCE}.get(kind)
-    if not doctype or action not in ("assign", "deadline", "stage", "open_period", "link"):
+    if not doctype or action not in ("assign", "deadline", "stage", "open_period", "link", "priority", "activate"):
         frappe.throw("Operação indisponível.")
-    if action in ("open_period", "link") and kind != "services":
+    if action in ("open_period", "link", "priority", "activate") and kind != "services":
         frappe.throw("Selecione serviços para esta ação.")
     if not isinstance(value, str) or not value.strip():
         frappe.throw("Informe o novo valor.")
@@ -104,7 +104,16 @@ def update_rows(rows, action, kind="services", value=None, reason=None):
         if action == "open_period":
             changed += int(_open_period(doc, value))
             continue
-        if action == "link":
+        if action == "priority":
+            doc.prioridade = value
+        elif action == "activate":
+            if not doc.item_proposta or doc.etapa not in ("Recebida", "Em negociação", "Contratada"):
+                frappe.throw("Selecione somente itens de proposta pendentes.")
+            if doc.etapa != "Contratada":
+                doc.etapa = "Contratada"
+                doc.save()
+            doc.etapa = "Em execução"
+        elif action == "link":
             if doc.cliente:
                 frappe.throw("Um serviço selecionado já tem cliente. Confira os vínculos.")
             doc.cliente = value
@@ -120,3 +129,62 @@ def update_rows(rows, action, kind="services", value=None, reason=None):
         doc.save()
         changed += 1
     return {"changed": changed, "existing": len(selected) - changed}
+
+
+@frappe.whitelist(methods=["POST"])
+def get_catalog():
+    from kalkulisto_br.office_catalog import catalog
+    _authorize()
+    return catalog()
+
+
+@frappe.whitelist(methods=["POST"])
+def operations(request=None):
+    from kalkulisto_br.office_catalog import RUN
+    _authorize()
+    visible = frappe.get_list(REQUEST, pluck="name", filters={"name": request} if request else {}, limit_page_length=0)
+    if not visible:
+        return []
+    runs = frappe.get_list(
+        RUN, filters={"solicitacao": ["in", visible]},
+        fields=["name", "modified", "solicitacao", "estado", "referencia", "vencimento"],
+        order_by="modified desc", limit_page_length=0,
+    )
+    if not runs:
+        return []
+    # As permissões foram aplicadas nos dois pais. Evite carregar PDFs e históricos de cada execução.
+    tasks = {r.name: [] for r in runs}
+    for row in frappe.get_all(
+        "Tarefa de Execucao",
+        filters={"parenttype": RUN, "parentfield": "tarefas", "parent": ["in", list(tasks)]},
+        fields=["parent", "tipo", "titulo", "responsavel", "prazo", "conclusao"],
+        order_by="parent, idx", limit_page_length=0,
+    ):
+        tasks[row.parent].append(row)
+    result = []
+    for run in runs:
+        steps = tasks[run.name]
+        pending = [s for s in steps if not s.conclusao]
+        task = pending[0] if pending else None
+        result.append({
+            "name": run.name, "modified": str(run.modified), "request": run.solicitacao,
+            "state": run.estado, "period": run.referencia, "deadline": run.vencimento,
+            "done": len(steps) - len(pending), "total": len(steps),
+            "title": task and task.titulo, "owner": task and task.responsavel, "due": task and task.prazo,
+            "reviewNext": bool(len(pending) > 1 and pending[1].tipo == "Revisão"),
+        })
+    return result
+
+
+@frappe.whitelist(methods=["POST"])
+def triage(service, request=None):
+    from kalkulisto_br.office_catalog import TEMPLATE, published, questions
+    _authorize()
+    if request:
+        doc = frappe.get_doc(REQUEST, request)
+        doc.check_permission("read")
+    if request and doc.roteiro and doc.servico == service:
+        model = frappe.get_doc(TEMPLATE, doc.roteiro)
+    else:
+        model = published(service)
+    return {"code": service, "questions": questions(model.perguntas)}

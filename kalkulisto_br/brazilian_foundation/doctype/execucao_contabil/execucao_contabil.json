@@ -1,0 +1,120 @@
+{
+ "doctype": "DocType",
+ "name": "Execucao Contabil",
+ "module": "Brazilian Foundation",
+ "engine": "InnoDB",
+ "istable": 0,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1
+  },
+  {
+   "role": "Kalkulisto Contador",
+   "read": 1
+  }
+ ],
+ "fields": [
+  {
+   "fieldname": "chave",
+   "label": "Referência",
+   "fieldtype": "Data",
+   "unique": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "solicitacao",
+   "label": "Atendimento",
+   "fieldtype": "Link",
+   "reqd": 1,
+   "in_list_view": 1,
+   "options": "Solicitacao de Servico Contabil"
+  },
+  {
+   "fieldname": "roteiro",
+   "label": "Roteiro",
+   "fieldtype": "Link",
+   "reqd": 1,
+   "options": "Roteiro Contabil"
+  },
+  {
+   "fieldname": "periodo",
+   "label": "Competência",
+   "fieldtype": "Link",
+   "options": "Competencia de Atendimento Contabil"
+  },
+  {
+   "fieldname": "referencia",
+   "label": "Período",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "estado",
+   "label": "Situação",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "options": "Documentos\nEm andamento\nRevisão\nPrévia\nAguardando cliente\nEntrega\nConcluída"
+  },
+  {
+   "fieldname": "vencimento",
+   "label": "Vencimento oficial confirmado",
+   "fieldtype": "Date"
+  },
+  {
+   "fieldname": "versao",
+   "label": "Versão da prévia",
+   "fieldtype": "Int"
+  },
+  {
+   "fieldname": "previa",
+   "label": "Prévia",
+   "fieldtype": "Attach"
+  },
+  {
+   "fieldname": "aprovada",
+   "label": "Versão aprovada",
+   "fieldtype": "Int"
+  },
+  {
+   "fieldname": "entrega",
+   "label": "Entrega",
+   "fieldtype": "Attach"
+  },
+  {
+   "fieldname": "tarefas",
+   "label": "Tarefas",
+   "fieldtype": "Table",
+   "options": "Tarefa de Execucao"
+  },
+  {
+   "fieldname": "exigencias",
+   "label": "Documentos",
+   "fieldtype": "Table",
+   "options": "Exigencia Contabil"
+  },
+  {
+   "fieldname": "historico",
+   "label": "Histórico",
+   "fieldtype": "Table",
+   "options": "Decisao Contabil"
+  }
+ ],
+ "autoname": "field:chave",
+ "field_order": [
+  "chave",
+  "solicitacao",
+  "roteiro",
+  "periodo",
+  "referencia",
+  "estado",
+  "vencimento",
+  "versao",
+  "previa",
+  "aprovada",
+  "entrega",
+  "tarefas",
+  "exigencias",
+  "historico"
+ ],
+ "modified": "2026-12-23 15:00:00.000000"
+}

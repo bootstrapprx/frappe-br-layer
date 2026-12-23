@@ -111,3 +111,13 @@
 }
 .kl-desk .kl-month:focus-within { outline: 2px solid var(--kl-accent); }
 .kl-desk .kl-month input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.kl-desk .kl-bar nav { flex-wrap: wrap; }
+.kl-desk .kl-board, .kl-desk .kl-cards { display:grid; gap:12px; padding:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); }
+.kl-desk .kl-board { display:flex; overflow-x:auto; padding-top:4px; }
+.kl-desk .kl-board section { flex:1 0 190px; padding:12px; background:var(--subtle-fg); border-radius:12px; min-height:180px; }
+.kl-desk .kl-board button, .kl-desk .kl-cards article { background:var(--card-bg, var(--fg-color)); border:1px solid var(--border-color); color:inherit; border-radius:12px; text-align:left; padding:14px; display:flex; flex-direction:column; gap:8px; }
+.kl-desk .kl-board button { width:100%; margin-top:12px; overflow-wrap:anywhere; }
+.kl-desk .kl-board button:hover, .kl-desk .kl-cards article:hover { border-color:var(--kl-accent); }
+.kl-desk .kl-board progress { width:100%; height:5px; accent-color:var(--kl-accent); }
+.kl-desk .kl-cards h4 { margin:0; }
+.kl-desk .kl-cards p { flex:1; color:var(--text-muted); }
