@@ -372,3 +372,14 @@ def workflow_pdf(portal_account_id, allowed_services, allow_payroll, run_id, ver
         raise frappe.DoesNotExistError
     content = frappe.get_doc("File", name).get_content()
     return {"filename": "previa.pdf" if version else "entrega.pdf", "content": base64.b64encode(content).decode("ascii")}
+
+
+@frappe.whitelist(methods=["POST"])
+def pilot_orders(portal_account_id, entities, actor, office_id, site_id, command=None):
+    from kalkulisto_br.pilot_store import portal_orders
+
+    conf = attest_office_site(office_id, site_id)
+    if not office_id or not site_id or conf.get("bridge_user") != frappe.session.user:
+        raise frappe.PermissionError
+    return portal_orders(_account(portal_account_id), {_account(x) for x in frappe.parse_json(entities)},
+                         _account(actor), frappe.parse_json(command) if command else None)

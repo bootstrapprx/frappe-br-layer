@@ -33,6 +33,21 @@ frappe.ui.form.on("Solicitacao de Servico Contabil", {
 			);
 			return;
 		}
+		if (location.hostname.endsWith(".localhost") && frm.doc.portal_pedido && frappe.user.has_role("Kalkulisto Contador")) {
+			frm.add_custom_button(__("Conferir simulação"), async () => {
+				const r = await frappe.xcall("kalkulisto_br.office_desk.pilot_review", { request: frm.doc.name });
+				const money = (n) => (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+				frappe.msgprint({
+					title: __("Conciliação do atendimento"),
+					message: [
+						"Reservado " + money(r.reserved), "Consumido " + money(r.consumed),
+						"Apropriado " + money(r.recognized), "A devolver " + money(r.refund),
+						r.requested ? "Devolução solicitada" : "",
+						"Marcos pendentes " + frappe.utils.escape_html(r.pending.join(", ")),
+					].filter(Boolean).join("<br>"),
+				});
+			});
+		}
 		if (frm.doc.roteiro) {
 			frm.add_custom_button(__("Execuções"), async () => {
 				const rows = await frappe.xcall("kalkulisto_br.office_desk.operations", { request: frm.doc.name });

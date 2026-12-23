@@ -39,6 +39,9 @@ class Practice:
         self.notices = []
         self.movements = []
         self.receipts = {}
+        self.delinquent = None
+        self.closed = None
+        self.deadline_owner = None
 
     def apply(self, command):
         c = deepcopy(command)
@@ -63,9 +66,33 @@ class Practice:
     def free(self, payer):
         return sum(l["available"] for l in self.lots.values() if l["payer"] == payer)
 
+    def lifecycle(self, now):
+        if self.closed is not None:
+            return "closed"
+        if self.delinquent is None:
+            return "active"
+        days = (now - self.delinquent) // DAY
+        return "grace" if days < 7 else "suspended" if days < 37 else "wind_down"
+
     def transition(self, c):
         action, key, now = c["action"], c["request"], c["at"]
         payer, entity = c["payer"], c["entity"]
+        state = self.lifecycle(now)
+        if action == "delinquent":
+            require(state == "active" and c["deadline_owner"])
+            self.delinquent = now
+            self.deadline_owner = c["deadline_owner"]
+            return "grace"
+        if action == "reactivate":
+            require(state in ("grace", "suspended") and c["settled"])
+            self.delinquent = None
+            return "active"
+        if action == "close":
+            require(state == "wind_down" and c["inventory"] and self.deadline_owner)
+            self.closed = now
+            return now + 90 * DAY
+        if action in ("quote", "monthly", "hold", "accept", "reserve", "authorize"):
+            require(state == "active")
         if action == "quote":
             require(key not in self.orders and entity not in self.monthly)
             require(
@@ -104,7 +131,7 @@ class Practice:
                 and c["approved"]
                 and entity not in self.monthly
             )
-            self.monthly[entity] = key
+            self.monthly[entity] = c
             for order in self.orders.values():
                 if order["entity"] == entity and order["status"] in (
                     "reserved",
@@ -146,9 +173,7 @@ class Practice:
                 and c["mandate"]
             )
             require(entity not in self.monthly and now < o["expires"])
-            if now >= o["hold"] and (
-                not c.get("revalidated") or o.get("partial_expired")
-            ):
+            if now >= o["hold"] and not c.get("revalidated"):
                 self.cancel(o)
                 return "return"
             return self.reserve(o, now)
@@ -161,6 +186,14 @@ class Practice:
                 elif now >= o["expiry"] - 2 * DAY and key not in self.notices:
                     self.notices.append(key)
             return o["status"]
+        if action in ("authorize", "deliver", "progress", "cancel"):
+            require(
+                not any(
+                    not d["won"]
+                    and any(request == key for request, _ in d["allocations"])
+                    for d in self.cases.values()
+                )
+            )
         if action == "authorize":
             require(
                 o["status"] == "reserved"
@@ -199,6 +232,21 @@ class Practice:
             return o["consumed"]
         if action in ("dispute", "won"):
             return self.dispute(o, c)
+        if action == "reverse_delivery":
+            require(
+                c["approved"] and o["delivered"].get(c["milestone"]) == c["original"]
+            )
+            adjustments = o.setdefault("reversals", {})
+            milestone = c["milestone"]
+            require(milestone not in adjustments)
+            value = o["milestones"][milestone]
+            adjustments[milestone] = value
+            self.movements.append(("revenue_reversal", key, c["original"], -value))
+            return value
+        if action == "request_refund":
+            require(self.lots[key]["available"] and not o.get("refund_requested"))
+            o["refund_requested"] = c["evidence"]
+            return "requested"
         if action == "refund":
             require(c["approved"] and c["origin"] in o["origins"])
             transfer = self.transfers[c["origin"]]
@@ -235,7 +283,7 @@ class Practice:
             request=o["request"], amount=value, return_due=value, funded=0
         )
         o["origins"].append(ref)
-        if o["status"] != "pending":
+        if o["status"] != "pending" or self.lifecycle(c["at"]) != "active":
             return "return"
         if c["at"] >= o["expires"] or (
             c["at"] >= o["hold"]

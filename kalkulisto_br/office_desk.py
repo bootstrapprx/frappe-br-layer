@@ -188,3 +188,28 @@ def triage(service, request=None):
     else:
         model = published(service)
     return {"code": service, "questions": questions(model.perguntas)}
+
+
+@frappe.whitelist(methods=["POST"])
+def pilot_review(request):
+    from kalkulisto_br.pilot_store import config, load
+
+    conf = config()
+    if (frappe.session.user != conf.get("pilot_accountant")
+            or frappe.session.user in ("Guest", "Administrator", conf.get("bridge_user"), conf.get("intake_user"))
+            or "Kalkulisto Contador" not in frappe.get_roles()):
+        raise frappe.PermissionError
+    doc = frappe.get_doc(REQUEST, request)
+    doc.check_permission("read")
+    practice = load(conf["office_id"])
+    order = practice.orders.get(doc.portal_pedido)
+    if not order or order["payer"] != doc.portal_conta or order["service"] != doc.servico:
+        raise frappe.PermissionError
+    return {
+        "reserved": sum(order["allocations"].values()),
+        "consumed": order["consumed"],
+        "recognized": order["recognized"],
+        "refund": sum(practice.transfers[t]["return_due"] for t in order["origins"]),
+        "requested": bool(order.get("refund_requested")),
+        "pending": [m for m in order["milestones"] if m not in order["delivered"]],
+    }

@@ -227,3 +227,106 @@ class TestPilotJournal(IntegrationTestCase):
         self.assertEqual(len(sent), 11)
         pilot_store.dispatch(timeout)
         self.assertEqual(len(sent), 11)
+
+
+class TestCommercialWorkflow(IntegrationTestCase):
+    def test_same_site_monthly_and_once(self):
+        from unittest.mock import patch
+
+        from kalkulisto_br import office_portal
+        from kalkulisto_br.office_catalog import catalog, seed
+        from kalkulisto_br.office_desk import operations, pilot_review
+        from kalkulisto_br.tests.test_office_workflow import request
+
+        seed()
+        issuer, payer = str(uuid4()), str(uuid4())
+        previous = frappe.conf.get("kalkulisto_office")
+        self.addCleanup(frappe.conf.update, {"kalkulisto_office": previous})
+        frappe.conf.kalkulisto_office = dict(
+            office_id=issuer,
+            site_name=frappe.local.site,
+            site_role="office",
+            pilot_simulator=True,
+        )
+        client = frappe.get_doc(
+            dict(
+                doctype="Customer",
+                customer_name="Synthetic " + issuer,
+                customer_type="Individual",
+                customer_group=frappe.db.get_value(
+                    "Customer Group", {"is_group": 0}, "name"
+                ),
+                territory=frappe.db.get_value("Territory", {"is_group": 0}, "name"),
+            )
+        ).insert()
+        for monthly in [False, True]:
+            item = next(
+                i
+                for i in catalog()["services"]
+                if (
+                    i["frequencyHint"] == "monthly"
+                    if monthly
+                    else i["code"] == "pf-irpf"
+                )
+            )
+            with patch.object(office_portal, "attest_office_site"):
+                doc = request(item, payer)
+            doc.cliente = client.name
+            if not monthly:
+                doc.exercicio = 2026
+            doc.save()
+            self.assertRaises(frappe.PermissionError, pilot_review, doc.name)
+            self.assertRaises(frappe.PermissionError, pilot_store.check_execution, doc)
+            base = dict(payer=payer, request=doc.portal_pedido, service=doc.servico)
+            if not monthly:
+                for c in full()[:3]:
+                    pilot_store.record(c | base)
+                self.assertRaises(
+                    frappe.PermissionError, pilot_store.check_execution, doc
+                )
+                self.assertFalse(operations(doc.name))
+                for c in full()[3:5]:
+                    pilot_store.record(c | base)
+                action = authorize()
+            else:
+                action = command(
+                    "monthly",
+                    coverage="confirmed",
+                    contract="signed",
+                    approved=True,
+                    mandate=True,
+                )
+            c = action | base | {"actor": frappe.session.user}
+            pilot_store.activate(doc, c)
+            pilot_store.activate(doc, c)
+            self.assertEqual(len(operations(doc.name)), 1)
+        practice = pilot_store.load(issuer, True)
+        self.assertEqual(len(practice.monthly), 1)
+        self.assertEqual(len(practice.lots), 1)
+        self.assertEqual(next(iter(practice.lots.values()))["reserved"], 4990)
+        self.assertEqual(
+            pilot_store.portal_orders(payer, {"other"}, "user", None)["orders"], []
+        )
+
+
+class TestContinuity(TestCase):
+    def test_grace_wind_down_and_reactivation(self):
+        p = Practice("office")
+        for c in full()[:6]:
+            p.apply(c)
+        p.apply(command("delinquent", deadline_owner="accountant"))
+        self.assertEqual(p.lifecycle(100 + 7 * DAY), "suspended")
+        self.assertRaises(ValueError, p.apply, quote("B"))
+        other = deepcopy(p)
+        other.apply(command("reactivate", settled=True) | {"at": 100 + 9 * DAY})
+        self.assertEqual(other.lifecycle(100 + 10 * DAY), "active")
+        self.assertEqual(
+            p.apply(command("close", inventory="snapshot") | {"at": 100 + 37 * DAY}),
+            100 + 127 * DAY,
+        )
+        self.assertRaises(ValueError, p.apply, command("reactivate", settled=True))
+        p.apply(
+            command("deliver", milestone="first", approved=True)
+            | {"at": 100 + 40 * DAY}
+        )
+        self.assertEqual(p.lots["A"]["consumed"], 2000)
